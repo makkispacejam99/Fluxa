@@ -20,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import com.makkispacejam.fluxa.R
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
@@ -66,6 +65,7 @@ fun EditProfileDialog(
                         AsyncImage(
                             model = ImageRequest.Builder(LocalContext.current)
                                 .data(currentAvatarPath)
+                                .size(192, 192)
                                 .setParameter("avatar_version", avatarVersion)
                                 .build(),
                             contentDescription = "Edit Avatar",

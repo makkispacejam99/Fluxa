@@ -75,8 +75,7 @@ object ShortsRanker {
         val channelId = ShortsClassifier.normalizeChannelId(video.channelId)
         if (channelId.isNotEmpty() && channelId in taste.subscribedChannelIds) return true
         val name = video.channelName.trim()
-        if (name.isEmpty()) return false
-        return taste.subscribedChannelNames.any { it.equals(name, ignoreCase = true) }
+        return name.isNotEmpty() && taste.subscribedChannelNames.any { it.equals(name, ignoreCase = true) }
     }
 
     private fun isRelevant(candidate: ScoredShort, taste: Taste): Boolean {

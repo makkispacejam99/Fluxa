@@ -66,6 +66,8 @@
     <string name="theme_dark">Sombre</string>
     <string name="amoled_mode">Noir Pur</string>
     <string name="amoled_mode_desc">Noir pur pour écrans OLED</string>
+    <string name="nav_labels">Afficher les textes de la barre</string>
+    <string name="nav_labels_desc">Affiche le nom de chaque section sous son icône</string>
     <string name="incognito_mode">Mode Invité</string>
     <string name="incognito_mode_desc">Naviguer sans enregistrer l\'historique ni la progression</string>
     <string name="incognito_toast_on">Mode invité activé</string>
@@ -117,11 +119,13 @@
     <string name="intro_no_ads_title">Sans interruptions</string>
     <string name="intro_no_ads_desc">Profitez de vos vidéos préférées sans publicité.</string>
     <string name="intro_no_subs_title">Sans abonnements</string>
-    <string name="intro_no_subs_desc">100% gratuit et Open Source</string>
+    <string name="intro_no_subs_desc" formatted="false">100% gratuit et Open Source</string>
     <string name="intro_get_started">Commencer</string>
 
     <string name="blocked_channels">Chaînes bloquées</string>
     <string name="your_subscriptions">Vos abonnements</string>
+    <string name="subscriptions_count">Vous êtes abonné à %1$d chaînes</string>
+    <string name="blocked_channels_count">Vous avez %1$d chaînes bloquées</string>
     <string name="search_blocked">Rechercher les bloqués</string>
     <string name="search_subscriptions">Rechercher les abonnements</string>
     <string name="no_blocked_channels">Aucune chaîne bloquée</string>
@@ -349,7 +353,7 @@
     <string name="break_reminder_interval_hours">Toutes les %1$d h</string>
     <string name="break_reminder_interval_hours_minutes">Toutes les %1$d h %2$d min</string>
     <string name="break_reminder_interval_label">Intervalle</string>
-    <string name="break_reminder_interval_min">Minimum 5 minutes</string>
+    <string name="break_reminder_interval_min">Minimum 45 minutes</string>
     <string name="break_interval_hours_value">%1$d h</string>
     <string name="break_interval_minutes_value">%1$d min</string>
     <string name="break_reminder_title">Il est temps de faire une pause</string>
@@ -364,4 +368,12 @@
     <string name="bedtime_message">Il est %1$s. C\'est le bon moment pour arrêter de regarder des vidéos et vous reposer.</string>
     <string name="bedtime_snooze">Encore 5 minutes</string>
     <string name="bedtime_dismiss">Compris</string>
+    <string name="import_subs_success">Abonnements importés avec succès.</string>
+    <string name="invalid_file_format">Il semble que vous ayez sélectionné un format de fichier incorrect. Veuillez importer le fichier correspondant.</string>
+    <string name="update_available_title">Nouvelle mise à jour disponible</string>
+    <string name="update_available_text">Une nouvelle version de Fluxa est disponible.\n\nActuelle : %1$s\nNouvelle : %2$s\n\nVoulez-vous mettre à jour ?</string>
+    <string name="update_no_updates">Aucune mise à jour disponible</string>
+    <string name="update_downloading">Téléchargement de la mise à jour…</string>
+    <string name="update_install_prompt">Téléchargement terminé. Installer la mise à jour ?</string>
+    <string name="update_error">Impossible de vérifier les mises à jour</string>
 </resources>

@@ -68,6 +68,8 @@
     <string name="theme_dark">Oscuro</string>
     <string name="amoled_mode">Negro Puro</string>
     <string name="amoled_mode_desc">Negro puro para pantallas OLED</string>
+    <string name="nav_labels">Mostrar textos en la barra</string>
+    <string name="nav_labels_desc">Muestra el nombre de cada sección bajo su icono</string>
     <string name="incognito_mode">Modo Invitado</string>
     <string name="incognito_mode_desc">Navegar sin guardar historial ni progreso</string>
     <string name="incognito_toast_on">Modo invitado activado</string>
@@ -119,11 +121,13 @@
     <string name="intro_no_ads_title">Sin Interrupciones</string>
     <string name="intro_no_ads_desc">Disfruta de tus videos favoritos sin anuncios.</string>
     <string name="intro_no_subs_title">Sin Suscripciones</string>
-    <string name="intro_no_subs_desc">100% Gratuito y Código Abierto</string>
+    <string name="intro_no_subs_desc" formatted="false">100% Gratuito y Código Abierto</string>
     <string name="intro_get_started">Comenzar</string>
 
     <string name="blocked_channels">Canales bloqueados</string>
     <string name="your_subscriptions">Tus suscripciones</string>
+    <string name="subscriptions_count">Estás suscrito a %1$d canales</string>
+    <string name="blocked_channels_count">Tienes %1$d canales bloqueados</string>
     <string name="search_blocked">Buscar bloqueados</string>
     <string name="search_subscriptions">Buscar suscripciones</string>
     <string name="no_blocked_channels">No tienes canales bloqueados</string>
@@ -357,7 +361,7 @@
     <string name="break_reminder_interval_hours">Cada %1$d h</string>
     <string name="break_reminder_interval_hours_minutes">Cada %1$d h %2$d min</string>
     <string name="break_reminder_interval_label">Intervalo</string>
-    <string name="break_reminder_interval_min">Mínimo 5 minutos</string>
+    <string name="break_reminder_interval_min">Mínimo 45 minutos</string>
     <string name="break_interval_hours_value">%1$d h</string>
     <string name="break_interval_minutes_value">%1$d min</string>
     <string name="break_reminder_title">Hora de descansar</string>

@@ -12,7 +12,9 @@ enum class SubtitleFont(val key: String, val displayName: String, @FontRes val f
     MOMO_TRUST_DISPLAY("momo_trust_display", "Momo Trust Display", R.font.momo_trust_display),
     DOT_GOTHIC_16("dot_gothic_16", "DotGothic16", R.font.dot_gothic_16),
     FREEMAN("freeman", "Freeman", R.font.freeman),
-    DYNA_PUFF("dyna_puff", "DynaPuff", R.font.dyna_puff);
+    DYNA_PUFF("dyna_puff", "DynaPuff", R.font.dyna_puff),
+    FREDOKA("fredoka", "Fredoka", R.font.fredoka),
+    SPACE_GROTESK("space_grotesk", "Space Grotesk", R.font.space_grotesk);
 
     fun fontFamily(): FontFamily = fontRes?.let { FontFamily(Font(it)) } ?: FontFamily.Default
 

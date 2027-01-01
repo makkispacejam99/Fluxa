@@ -27,6 +27,8 @@ fun SettingsGeneralSection(
     themeMode: ThemeMode,
     amoledMode: Boolean,
     onAmoledModeChange: (Boolean) -> Unit,
+    navLabelsVisible: Boolean,
+    onNavLabelsVisibleChange: (Boolean) -> Unit,
     incognitoMode: Boolean,
     onIncognitoModeChange: (Boolean) -> Unit,
     selectedLanguage: String,
@@ -69,6 +71,14 @@ fun SettingsGeneralSection(
                     subtitle = stringResource(R.string.amoled_mode_desc),
                     checked = amoledMode,
                     onCheckedChange = onAmoledModeChange,
+                    position = SettingItemPosition.Middle
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                SettingItemWithSwitch(
+                    title = stringResource(R.string.nav_labels),
+                    subtitle = stringResource(R.string.nav_labels_desc),
+                    checked = navLabelsVisible,
+                    onCheckedChange = onNavLabelsVisibleChange,
                     position = SettingItemPosition.Middle
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))

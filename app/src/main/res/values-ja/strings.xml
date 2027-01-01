@@ -65,6 +65,8 @@
     <string name="theme_dark">ダーク</string>
     <string name="amoled_mode">Amoled ダーク</string>
     <string name="amoled_mode_desc">OLED画面向けの純黒モード</string>
+    <string name="nav_labels">バーのテキストを表示</string>
+    <string name="nav_labels_desc">各アイコンの下にセクション名を表示</string>
     <string name="incognito_mode">ゲストモード</string>
     <string name="incognito_mode_desc">履歴や進捗を保存せずにブラウズする</string>
     <string name="incognito_toast_on">ゲストモードが有効になりました</string>
@@ -116,11 +118,13 @@
     <string name="intro_no_ads_title">中断なし</string>
     <string name="intro_no_ads_desc">お気に入りの動画を広告なしで楽しめます。</string>
     <string name="intro_no_subs_title">登録不要</string>
-    <string name="intro_no_subs_desc">100% 無料かつオープンソース</string>
+    <string name="intro_no_subs_desc" formatted="false">100% 無料かつオープンソース</string>
     <string name="intro_get_started">始める</string>
 
     <string name="blocked_channels">ブロックされたチャンネル</string>
     <string name="your_subscriptions">登録チャンネル</string>
+    <string name="subscriptions_count">%1$d チャンネルに登録しています</string>
+    <string name="blocked_channels_count">%1$d チャンネルをブロックしています</string>
     <string name="search_blocked">ブロック済みを検索</string>
     <string name="search_subscriptions">登録チャンネルを検索</string>
     <string name="no_blocked_channels">ブロックされたチャンネルはありません</string>
@@ -348,7 +352,7 @@
     <string name="break_reminder_interval_hours">%1$d 時間ごと</string>
     <string name="break_reminder_interval_hours_minutes">%1$d 時間 %2$d 分ごと</string>
     <string name="break_reminder_interval_label">間隔</string>
-    <string name="break_reminder_interval_min">最小 5 分</string>
+    <string name="break_reminder_interval_min">最小 45 分</string>
     <string name="break_interval_hours_value">%1$d 時間</string>
     <string name="break_interval_minutes_value">%1$d 分</string>
     <string name="break_reminder_title">休憩の時間です</string>
@@ -363,4 +367,13 @@
     <string name="bedtime_message">%1$s になりました。動画を見るのをやめて休みましょう。</string>
     <string name="bedtime_snooze">あと 5 分</string>
     <string name="bedtime_dismiss">わかりました</string>
+    <string name="import_youtube_csv">YouTube からチャンネルをインポート</string>
+    <string name="import_youtube_csv_desc">Google Takeout の (.csv) ファイルを使って登録チャンネルを読み込みます。</string>
+    <string name="import_youtube_csv_dialog">次の手順に従ってください：\n1. Google Takeout にアクセスします。\n2. すべての選択を解除し、YouTube のみを選択します。\n3. 「複数の形式」で、登録チャンネルが CSV に設定されていることを確認します。\n4. エクスポートを作成してダウンロードします。\n5. ここで subscriptions.csv ファイルを選択します。</string>
+    <string name="update_available_title">新しいアップデートが利用可能です</string>
+    <string name="update_available_text">Fluxa の新しいバージョンが利用可能です。\n\n現在: %1$s\n新規: %2$s\n\nアップデートしますか？</string>
+    <string name="update_no_updates">利用可能なアップデートはありません</string>
+    <string name="update_downloading">アップデートをダウンロードしています…</string>
+    <string name="update_install_prompt">ダウンロードが完了しました。アップデートをインストールしますか？</string>
+    <string name="update_error">アップデートを確認できませんでした</string>
 </resources>

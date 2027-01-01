@@ -17,7 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -73,16 +73,16 @@ fun FluxaCollections(
         uri?.let { croppingUri.value = it }
     }
 
-    Box(modifier = modifier.fillMaxSize().clipToBounds()) {
+    Box(modifier = modifier.fillMaxSize()) {
     if (errorType != null) {
             ErrorScreen(errorType = errorType, errorMessage = errorMessage, onRetry = onRetry)
         } else if (isLoading) {
         LibrarySkeleton()
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).graphicsLayer { clip = false },
                 verticalArrangement = Arrangement.spacedBy(24.dp),
-                contentPadding = PaddingValues(bottom = 72.dp)
+                contentPadding = PaddingValues(bottom = 150.dp)
             ) {
                 item {
                     Text(

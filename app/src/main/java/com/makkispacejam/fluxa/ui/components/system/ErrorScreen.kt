@@ -56,8 +56,12 @@ fun ErrorScreen(
 
         if (onRetry != null) {
             Spacer(modifier = Modifier.height(28.dp))
-            FilledTonalButton(
+            Button(
                 onClick = onRetry,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
                 contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
             ) {
                 Icon(

@@ -21,7 +21,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.makkispacejam.fluxa.ui.theme.LocalFluxaDesign
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.carousel.CarouselItemDrawInfo
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
@@ -35,7 +34,6 @@ import com.makkispacejam.fluxa.R
 import java.util.Locale
 
 // Apartado de historial
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistorySection(
     history: List<VideoInteractionEntity>,
@@ -54,12 +52,18 @@ fun HistorySection(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
-            Text(
-                stringResource(R.string.ver_todo),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.clickable { onShowAll() }
-            )
+            Surface(
+                onClick = onShowAll,
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.primary
+            ) {
+                Text(
+                    stringResource(R.string.ver_todo),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
         }
         if (history.isEmpty()) {
             Text(
@@ -173,7 +177,6 @@ fun HistorySection(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 private fun Modifier.carouselItemTextFade(drawInfo: CarouselItemDrawInfo): Modifier =
     graphicsLayer {
         val reveal = drawInfo.maxSize * 0.08f

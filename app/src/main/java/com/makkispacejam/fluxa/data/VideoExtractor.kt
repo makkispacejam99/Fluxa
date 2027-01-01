@@ -160,12 +160,12 @@ object VideoExtractor {
 
                         if (item.contentAvailability == org.schabi.newpipe.extractor.stream.ContentAvailability.AVAILABLE && 
                             isPlayable && hasDuration && !isAgeRestricted) {
-                            val url = item.url ?: ""
+                            val url = item.url
                             val vidId = cleanVideoId(url)
                             allItems.add(
                                 FluxaStreamItem(
                                     url = vidId.ifEmpty { url },
-                                    title = item.name ?: "",
+                                    title = item.name,
                                     thumbnail = item.thumbnails.firstOrNull()?.url ?: "",
                                     uploaderName = item.uploaderName ?: "",
                                     views = item.viewCount,

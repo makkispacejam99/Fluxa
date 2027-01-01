@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.makkispacejam.fluxa.R
 import com.makkispacejam.fluxa.ui.components.core.FluxaAvatar
+import com.makkispacejam.fluxa.ui.components.core.FluxaBackButton
 import com.makkispacejam.fluxa.ui.components.core.SkeletonLine
 import com.makkispacejam.fluxa.ui.components.core.TranslatedText
 import com.makkispacejam.fluxa.data.newpipe.FluxaStreamItem
@@ -40,7 +41,8 @@ fun PlaylistHeader(
     showSyncButton: Boolean = false,
     showEditButton: Boolean = isUserPlaylist,
     showShareButton: Boolean = false,
-    onShareClick: () -> Unit = {}
+    onShareClick: () -> Unit = {},
+    onBackClick: (() -> Unit)? = null
 ) {
     if (playlistTitle.isBlank() && playlistVideos.isEmpty()) {
         SkeletonLine(modifier = Modifier.width(200.dp), height = 28.dp)
@@ -52,6 +54,10 @@ fun PlaylistHeader(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (onBackClick != null) {
+                FluxaBackButton(onClick = onBackClick)
+                Spacer(Modifier.width(12.dp))
+            }
             Column(modifier = Modifier.weight(1f)) {
                 TranslatedText(text = playlistTitle, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
                 Text(text = stringResource(R.string.playlist_count_format, playlistVideos.size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

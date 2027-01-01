@@ -99,24 +99,26 @@ fun ImageCropperDialog(
             confirmButton = {
                 Button(onClick = {
                     try {
-                        val result = createBitmap(500, 500)
+                        val avatarSize = 256
+                        val center = avatarSize / 2f
+                        val result = createBitmap(avatarSize, avatarSize)
                         val canvas = Canvas(result)
 
-                        val scaleInitial = min(500f / bitmap.width, 500f / bitmap.height)
-                        val xOff = (500f - bitmap.width * scaleInitial) / 2
-                        val yOff = (500f - bitmap.height * scaleInitial) / 2
+                        val scaleInitial = min(avatarSize / bitmap.width.toFloat(), avatarSize / bitmap.height.toFloat())
+                        val xOff = (avatarSize - bitmap.width * scaleInitial) / 2f
+                        val yOff = (avatarSize - bitmap.height * scaleInitial) / 2f
 
                         val matrix = Matrix()
                         matrix.postScale(scaleInitial, scaleInitial)
                         matrix.postTranslate(xOff, yOff)
-                        matrix.postScale(scale, scale, 250f, 250f)
+                        matrix.postScale(scale, scale, center, center)
                         matrix.postTranslate(offset.x, offset.y)
 
                         canvas.drawBitmap(bitmap, matrix, null)
 
                         val file = File(context.filesDir, "user_avatar_custom.jpg")
                         FileOutputStream(file).use { out ->
-                            result.compress(Bitmap.CompressFormat.JPEG, 95, out)
+                            result.compress(Bitmap.CompressFormat.JPEG, 85, out)
                         }
                         onConfirm(file.absolutePath)
                     } catch (e: Exception) {

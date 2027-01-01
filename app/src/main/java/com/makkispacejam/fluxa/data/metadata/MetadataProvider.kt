@@ -46,7 +46,7 @@ class VideoMetadataProvider {
 
             val model = VideoModel(
                 id = videoId,
-                title = streamInfo.name ?: "Video sin título",
+                title = streamInfo.name,
                 channelName = cleanedChannelName,
                 channelId = streamInfo.uploaderUrl?.substringAfter("/channel/") ?: "",
                 channelAvatarUrl = uploaderAvatar ?: "",
@@ -67,7 +67,7 @@ class VideoMetadataProvider {
                 .map { item ->
                     VideoModel(
                         id = item.url.substringAfter("v=").substringBefore("&"),
-                        title = item.name ?: "Sin título",
+                        title = item.name,
                         channelName = item.uploaderName ?: "",
                         channelId = item.uploaderUrl?.substringAfter("/channel/") ?: "",
                         imageUrl = item.thumbnails.firstOrNull()?.url ?: "",

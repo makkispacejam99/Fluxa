@@ -14,12 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.makkispacejam.fluxa.R
+import com.makkispacejam.fluxa.ui.components.core.FluxaBackButton
 
 @SuppressLint("UseKtx")
 @Composable
@@ -98,9 +94,11 @@ fun AgeRestrictedPlaceholder(onBack: () -> Unit, videoId: String) {
             modifier = Modifier.fillMaxSize().padding(8.dp),
             contentAlignment = Alignment.TopEnd
         ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.Rounded.ExpandMore, null, tint = Color.White, modifier = Modifier.size(32.dp))
-            }
+            FluxaBackButton(
+                onClick = onBack,
+                containerColor = Color.White.copy(alpha = 0.2f),
+                contentColor = Color.White
+            )
         }
     }
 }

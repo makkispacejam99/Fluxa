@@ -6,6 +6,7 @@ import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -88,6 +89,7 @@ fun AppNavigation() {
     var isShowingResults by rememberSaveable { mutableStateOf(false) }
     var themeMode by remember { mutableStateOf(prefs.themeMode) }
     var amoledMode by remember { mutableStateOf(prefs.amoledMode) }
+    var navLabelsVisible by remember { mutableStateOf(prefs.navLabelsVisible) }
     var incognitoMode by remember { mutableStateOf(prefs.incognitoMode) }
     UserPreferences.setIncognito(incognitoMode)
     var openedPlaylistFromCollections by rememberSaveable { mutableStateOf(false) }
@@ -249,9 +251,14 @@ fun AppNavigation() {
         }
     }
 
-    FluxaTheme(darkTheme = isDark, amoledMode = amoledMode && isDark) {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Box(modifier = Modifier.fillMaxSize()) {
+    Crossfade(
+        targetState = isDark to amoledMode,
+        animationSpec = androidx.compose.animation.core.tween(280),
+        label = "ThemeTransition"
+    ) { (dark, amoled) ->
+        FluxaTheme(darkTheme = dark, amoledMode = amoled && dark) {
+            Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                Box(modifier = Modifier.fillMaxSize()) {
 
                 AnimatedContent(
                     targetState = currentScreen,
@@ -295,6 +302,11 @@ fun AppNavigation() {
                                         onAmoledModeChange = {
                                             amoledMode = it
                                             prefs.amoledMode = it
+                                        },
+                                        navLabelsVisible = navLabelsVisible,
+                                        onNavLabelsVisibleChange = {
+                                            navLabelsVisible = it
+                                            prefs.navLabelsVisible = it
                                         },
                                         incognitoMode = incognitoMode,
                                         onIncognitoModeChange = {
@@ -396,6 +408,7 @@ fun AppNavigation() {
                     onPausePlayback = { playerViewModel.pause() }
                 )
             }
+        }
         }
     }
 }

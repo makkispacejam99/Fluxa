@@ -8,11 +8,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 // Validación de progreso de video
 @Suppress("OPT_IN_ARGUMENT_IS_NOT_MARKER")
 @UnstableApi
-@OptIn(UnstableApi::class)
 class PlaybackProgressTracker(
     private val scope: CoroutineScope,
     private val getState: () -> PlaybackData,
@@ -41,7 +41,7 @@ class PlaybackProgressTracker(
                         updateState(getState().copy(isPlaying = p.isPlaying))
                     }
                 }
-                delay(500)
+                delay(500.milliseconds)
             }
         }
     }

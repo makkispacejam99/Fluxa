@@ -39,7 +39,6 @@ fun ImportPlaylistDialog(
     val cancelText = stringResource(R.string.cancel_btn)
     val acceptText = stringResource(R.string.accept_btn)
     val importingText = stringResource(R.string.import_playlist_loading)
-    val successText = stringResource(R.string.import_playlist_success)
     val errorText = stringResource(R.string.import_playlist_error)
     val emptyErrorText = stringResource(R.string.import_playlist_empty)
     val noUrlText = stringResource(R.string.import_playlist_no_url)
@@ -110,17 +109,18 @@ fun ImportPlaylistDialog(
                             r is ImportResult.Success -> MaterialTheme.colorScheme.primary
                             else -> MaterialTheme.colorScheme.error
                         }
-                        val text = when {
-                            r is ImportResult.Success -> {
+                        val text = when (r) {
+                            is ImportResult.Success -> {
                                 if (r.added == 0 && r.skipped == 0) emptyErrorText
                                 else stringResource(R.string.import_playlist_result, r.added, r.skipped)
                             }
-                            r is ImportResult.Error -> when (r.reason) {
+
+                            is ImportResult.Error -> when (r.reason) {
                                 ImportError.NO_URL -> noUrlText
                                 ImportError.FETCH_FAILED -> errorText
                                 ImportError.EMPTY -> emptyErrorText
                             }
-                            else -> ""
+
                         }
                         Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
                         Text(text, style = MaterialTheme.typography.bodyMedium, color = color)
@@ -139,7 +139,7 @@ fun ImportPlaylistDialog(
                         result = res
                         isLoading = false
                         if (res is ImportResult.Success && res.added > 0) {
-                            kotlinx.coroutines.delay(800)
+                            kotlinx.coroutines.delay(800.milliseconds)
                             onDismiss()
                         }
                     }

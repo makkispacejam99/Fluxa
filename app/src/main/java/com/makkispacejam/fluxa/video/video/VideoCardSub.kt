@@ -2,17 +2,18 @@
 
 package com.makkispacejam.fluxa.video.video
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -22,10 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import com.makkispacejam.fluxa.ui.components.core.FluxaAvatar
 import com.makkispacejam.fluxa.ui.components.core.TranslatedText
 import androidx.compose.ui.res.stringResource
 import com.makkispacejam.fluxa.R
@@ -63,21 +63,12 @@ fun ChannelSubscriptionCard(
             ) {
 
                 // Avatar del canal
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
-                        .clip(CircleShape)
-                ){
-                    if (!channelAvatarUrl.isNullOrEmpty()) {
-                        AsyncImage(
-                            model = channelAvatarUrl,
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
-                }
+                FluxaAvatar(
+                    avatarUrl = channelAvatarUrl,
+                    size = 40.dp,
+                    iconSize = 24.dp,
+                    placeholderName = channelName
+                )
 
                 Column(
                     modifier = Modifier.padding(start = 12.dp)
@@ -102,14 +93,14 @@ fun ChannelSubscriptionCard(
                     containerColor = if (isIncognito) {
                         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                     } else if (isSubscribed) {
-                        MaterialTheme.colorScheme.surfaceVariant
+                        MaterialTheme.colorScheme.secondaryContainer
                     } else {
                         MaterialTheme.colorScheme.primary
                     },
                     contentColor = if (isIncognito) {
                         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                     } else if (isSubscribed) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        MaterialTheme.colorScheme.onSecondaryContainer
                     } else {
                         MaterialTheme.colorScheme.onPrimary
                     }
@@ -119,6 +110,10 @@ fun ChannelSubscriptionCard(
                     text = if (isSubscribed) stringResource(R.string.subscribed) else stringResource(R.string.subscribe),
                     style = MaterialTheme.typography.labelLarge
                 )
+                if (isSubscribed && !isIncognito) {
+                    Spacer(Modifier.width(4.dp))
+                    Icon(Icons.Rounded.Notifications, contentDescription = null, modifier = Modifier.size(16.dp))
+                }
             }
         }
     }

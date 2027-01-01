@@ -22,22 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import com.makkispacejam.fluxa.ui.theme.LocalFluxaDesign
 
 // Motor de Animación
 fun Modifier.shimmerEffect(): Modifier = composed {
-    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
-    val baseColor = MaterialTheme.colorScheme.surfaceVariant
-    val isAmoled = baseColor == Color(0xFF000000)
-    val skeletonBase = if (isAmoled) Color(0xFF1A1A1A) else baseColor
-    val skeletonHigh = if (isDark) {
-        lerp(skeletonBase, Color.White, 0.12f)
-    } else {
-        lerp(skeletonBase, Color.Black, 0.05f)
-    }
+    val skeletonBase = MaterialTheme.colorScheme.surfaceContainerHighest
+    val skeletonHigh = lerp(skeletonBase, MaterialTheme.colorScheme.onSurface, 0.09f)
 
     val transition = rememberInfiniteTransition(label = "fluxa_shimmer")
     val pulse by transition.animateFloat(
@@ -128,7 +120,7 @@ fun PlaylistCardSkeleton() {
                     .height(180.dp)
                     .align(Alignment.TopCenter)
                     .clip(RoundedCornerShape(design.ThumbnailCorner))
-                    .background(Color.White.copy(alpha = 0.04f))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             )
             Box(
                 modifier = Modifier

@@ -15,17 +15,24 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.makkispacejam.fluxa.R
 import com.makkispacejam.fluxa.ui.animations.FluxaAnimations
 import com.makkispacejam.fluxa.ui.components.home.topbar.recents.RecentSearchItem
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun SearchOverlay(
@@ -37,9 +44,26 @@ fun SearchOverlay(
     recentSearches: List<String>,
     onRemoveRecentSearch: (String) -> Unit,
     onClearRecentSearches: () -> Unit,
-    focusRequester: FocusRequester,
     suggestions: List<String> = emptyList()
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(visible) {
+        if (!visible) return@LaunchedEffect
+        repeat(6) {
+            withFrameNanos { }
+            val focused = runCatching { focusRequester.requestFocus() }.isSuccess
+            if (focused) {
+                keyboardController?.show()
+                delay(80.milliseconds)
+                keyboardController?.show()
+                return@LaunchedEffect
+            }
+            delay(40.milliseconds)
+        }
+    }
+
     AnimatedVisibility(
         visible = visible,
         enter = FluxaAnimations.searchOverlayEnter(),
@@ -49,6 +73,17 @@ fun SearchOverlay(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                awaitPointerEvent().changes.forEach { it.consume() }
+                            }
+                        }
+                    }
+            )
             Column(modifier = Modifier.fillMaxSize()) {
                 OutlinedTextField(
                     value = searchQuery,
@@ -97,7 +132,7 @@ fun SearchOverlay(
                     )
                 )
 
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(modifier = Modifier.fillMaxSize().imePadding()) {
                     if (searchQuery.isNotEmpty() && suggestions.isNotEmpty()) {
                         items(items = suggestions) { suggestion ->
                             Row(

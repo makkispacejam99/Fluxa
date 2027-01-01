@@ -26,7 +26,7 @@ fun String.restoreLineBreaks(): String {
         timecodes.forEach { match ->
             val start = match.range.first
             builder.append(result, cursor, start)
-            if (builder.length > 0 && builder[builder.length - 1] != '\n') builder.append('\n')
+            if (builder.isNotEmpty() && builder[builder.length - 1] != '\n') builder.append('\n')
             cursor = start
         }
         builder.append(result, cursor, result.length)

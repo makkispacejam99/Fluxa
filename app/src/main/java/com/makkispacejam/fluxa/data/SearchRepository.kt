@@ -14,6 +14,7 @@ import org.schabi.newpipe.extractor.playlist.PlaylistInfoItem
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.extractor.Page
 import java.io.IOException
+import kotlin.time.Duration.Companion.milliseconds
 
 data class SearchPageResult(
     val items: List<HomeFeedItem>,
@@ -51,7 +52,7 @@ object SearchRepository {
             SearchPageResult(items.distinctBy { it.videoId }, nextPage)
         } catch (_: IOException) {
             if (retryCount < 2) {
-                delay(2000)
+                delay(2000.milliseconds)
                 return@withContext searchVideos(query, retryCount + 1, subscriberWord = subscriberWord)
             }
             SearchPageResult(emptyList(), null)
@@ -119,7 +120,7 @@ object SearchRepository {
                     if (item.contentAvailability != org.schabi.newpipe.extractor.stream.ContentAvailability.AVAILABLE ||
                         !isPlayable || !hasDuration || isAgeRestricted) return@mapNotNull null
 
-                    val url = item.url ?: return@mapNotNull null
+                    val url = item.url
                     val id = when {
                         url.contains("/shorts/") -> url.substringAfter("/shorts/").substringBefore("?")
                         url.contains("v=") -> url.substringAfter("v=").substringBefore("&")
@@ -132,7 +133,7 @@ object SearchRepository {
 
                     HomeFeedItem(
                         videoId = id,
-                        title = item.name ?: "Sin título",
+                        title = item.name,
                         channelName = uploader,
                         channelId = channelId,
                         channelAvatarUrl = item.uploaderAvatars.firstOrNull()?.url ?: "",
@@ -145,13 +146,13 @@ object SearchRepository {
                     )
                 }
                 is ChannelInfoItem -> {
-                    val uploader = item.name ?: "Canal"
+                    val uploader = item.name
                     val formattedSubs = if (item.subscriberCount >= 0) HomeFeedItem.formatCount(item.subscriberCount) else "N/A"
                     HomeFeedItem(
-                        videoId = item.url ?: "",
+                        videoId = item.url,
                         title = uploader,
                         channelName = uploader,
-                        channelId = item.url?.substringAfter("/channel/") ?: "",
+                        channelId = item.url.substringAfter("/channel/"),
                         channelAvatarUrl = item.thumbnails.firstOrNull()?.url ?: "",
                         thumbnailUrl = item.thumbnails.firstOrNull()?.url ?: "",
                         itemType = HomeFeedItemType.CHANNEL,
@@ -161,8 +162,8 @@ object SearchRepository {
                 }
                 is PlaylistInfoItem -> {
                     HomeFeedItem(
-                        videoId = item.url ?: "",
-                        title = item.name ?: "Playlist",
+                        videoId = item.url,
+                        title = item.name,
                         channelName = item.uploaderName ?: "",
                         channelAvatarUrl = "",
                         thumbnailUrl = item.thumbnails.firstOrNull()?.url ?: "",

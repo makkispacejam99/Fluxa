@@ -3,6 +3,8 @@
 package com.makkispacejam.fluxa.ui.components.shorts.overlays
 
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -89,14 +91,14 @@ fun ShortsInfoBar(
                 containerColor = if (isIncognito) {
                     MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                 } else if (isSubscribed) {
-                    MaterialTheme.colorScheme.surfaceVariant
+                    MaterialTheme.colorScheme.secondaryContainer
                 } else {
                     MaterialTheme.colorScheme.primary
                 },
                 contentColor = if (isIncognito) {
                     MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                 } else if (isSubscribed) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    MaterialTheme.colorScheme.onSecondaryContainer
                 } else {
                     MaterialTheme.colorScheme.onPrimary
                 }
@@ -107,6 +109,10 @@ fun ShortsInfoBar(
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold
             )
+            if (isSubscribed && !isIncognito) {
+                Spacer(Modifier.width(4.dp))
+                Icon(Icons.Rounded.Notifications, contentDescription = null, modifier = Modifier.size(14.dp))
+            }
         }
     }
 }

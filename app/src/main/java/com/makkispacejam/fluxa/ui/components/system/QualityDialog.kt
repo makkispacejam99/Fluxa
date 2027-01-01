@@ -108,7 +108,7 @@ fun DialogOptions(
                                 .height(48.dp)
                                 .clip(RoundedCornerShape(11.dp))
                                 .background(
-                                    if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                                    if (isSelected) MaterialTheme.colorScheme.primaryContainer
                                     else Color.Transparent
                                 )
                                 .clickable {
@@ -129,7 +129,7 @@ fun DialogOptions(
                                 Icon(
                                     imageVector = Icons.Rounded.Check,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }

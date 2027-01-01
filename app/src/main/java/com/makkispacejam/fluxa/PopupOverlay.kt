@@ -217,7 +217,7 @@ fun PopupMiniPlayer(
             val firstDown = awaitFirstDown(requireUnconsumed = false)
             val firstPos = firstDown.position
             var settled = false
-            var upConsumed = false
+            var upConsumed: Boolean
             while (true) {
                 val event = awaitPointerEvent()
                 val change = event.changes.firstOrNull { it.id == firstDown.id } ?: continue

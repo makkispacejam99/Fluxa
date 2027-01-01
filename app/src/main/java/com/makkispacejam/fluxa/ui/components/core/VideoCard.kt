@@ -52,6 +52,7 @@ import com.makkispacejam.fluxa.utils.ThumbnailUtils
 
 @Composable
 fun VideoCard(
+    modifier: Modifier = Modifier,
     title: String,
     channel: String,
     views: String,
@@ -90,7 +91,8 @@ fun VideoCard(
     }
 
     Column(
-        modifier = interactionModifier
+        modifier = modifier
+            .then(interactionModifier)
             .padding(horizontal = 20.dp, vertical = 10.dp)
     ) {
         Box(

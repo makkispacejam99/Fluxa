@@ -36,6 +36,7 @@ private const val BEDTIME_SNOOZE_MS = 5 * 60 * 1000L
 private const val BEDTIME_WINDOW_MS = 30 * 60 * 1000L
 private const val OVERLAY_AUTO_HIDE_MS = 30 * 1000L
 private const val BREAK_DEFER_MAX_MS = 10 * 60 * 1000L
+private const val BREAK_RESET_AWAY_MS = 15 * 60 * 1000L
 private const val WELLBEING_NOTICE_OWNER = "wellbeing_notice"
 
 fun formatWellbeingTime(context: Context, hour: Int, minute: Int): String {
@@ -63,10 +64,10 @@ private fun bedtimeWindowStart(nowMillis: Long, hour: Int, minute: Int): Pair<Lo
 
 @Composable
 fun WellbeingReminderHost(
+    modifier: Modifier = Modifier,
     playerFullscreen: Boolean = false,
     playerPlaying: Boolean = false,
-    onPausePlayback: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onPausePlayback: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val prefs = remember { UserPreferences(context) }
@@ -89,10 +90,22 @@ fun WellbeingReminderHost(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_START -> isForeground = true
+                Lifecycle.Event.ON_START -> {
+                    val pausedAt = prefs.breakReminderLastPausedAt
+                    if (pausedAt > 0L) {
+                        val awayMs = System.currentTimeMillis() - pausedAt
+                        if (awayMs >= BREAK_RESET_AWAY_MS) {
+                            accumulatedMs = 0L
+                            prefs.breakReminderAccumulatedMs = 0L
+                        }
+                    }
+                    prefs.breakReminderLastPausedAt = 0L
+                    isForeground = true
+                }
                 Lifecycle.Event.ON_STOP -> {
                     isForeground = false
                     prefs.breakReminderAccumulatedMs = accumulatedMs
+                    prefs.breakReminderLastPausedAt = System.currentTimeMillis()
                 }
                 else -> Unit
             }
@@ -101,6 +114,7 @@ fun WellbeingReminderHost(
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
             prefs.breakReminderAccumulatedMs = accumulatedMs
+            prefs.breakReminderLastPausedAt = System.currentTimeMillis()
         }
     }
 

@@ -48,6 +48,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun WavySlider(
@@ -86,7 +87,7 @@ fun WavySlider(
 
     LaunchedEffect(Unit) {
         while (isActive) {
-            delay(3500)
+            delay(3500.milliseconds)
             if (currentBuffered > stableBufferedValue) {
                 stableBufferedValue = currentBuffered
             }

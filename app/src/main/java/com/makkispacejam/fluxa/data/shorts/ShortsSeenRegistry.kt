@@ -73,8 +73,7 @@ object ShortsSeenRegistry {
         var dirty = false
 
         synchronized(lock) {
-            for (video in videos) {
-                val id = video.id
+            for ((id, title, channelName, channelId) in videos) {
                 if (id.isBlank()) continue
                 if (entries[id] != now) {
                     entries[id] = now
@@ -84,9 +83,9 @@ object ShortsSeenRegistry {
                 recent.addFirst(
                     RecentShort(
                         videoId = id,
-                        title = video.title,
-                        channelId = ShortsClassifier.normalizeChannelId(video.channelId),
-                        channelName = video.channelName,
+                        title = title,
+                        channelId = ShortsClassifier.normalizeChannelId(channelId),
+                        channelName = channelName,
                         servedAt = now
                     )
                 )

@@ -1,5 +1,6 @@
 package com.makkispacejam.fluxa.data.local
 
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -93,6 +94,7 @@ class BackupRestoreManager(private val context: Context) {
     }
 
     // Importación por CSV
+    @SuppressLint("NotificationPermission")
     suspend fun importFromCSV(inputUri: Uri, onProgress: (Int, Int) -> Unit) = withContext(Dispatchers.IO) {
         val inputStream = context.contentResolver.openInputStream(inputUri) ?: throw IllegalArgumentException("No data found in the selected file.")
         val reader = BufferedReader(InputStreamReader(inputStream, Charsets.UTF_8))
@@ -118,7 +120,7 @@ class BackupRestoreManager(private val context: Context) {
             .setProgress(total, 0, false)
 
         try {
-            notificationManager.notify(888, notificationBuilder.build())
+            if (context.checkSelfPermission("android.permission.POST_NOTIFICATIONS") == android.content.pm.PackageManager.PERMISSION_GRANTED) notificationManager.notify(888, notificationBuilder.build())
 
             val subscriptionsToInsert = mutableListOf<SubscriptionEntity>()
             val existingIds = fluxaDao.getAllSubscriptions().map { it.channelId }.toSet()
@@ -143,7 +145,7 @@ class BackupRestoreManager(private val context: Context) {
                 
                 val current = (i - startRow) + 1
                 if (current % 100 == 0 || current == total) {
-                    notificationManager.notify(888, notificationBuilder.setProgress(total, current, false).build())
+                    if (context.checkSelfPermission("android.permission.POST_NOTIFICATIONS") == android.content.pm.PackageManager.PERMISSION_GRANTED) notificationManager.notify(888, notificationBuilder.setProgress(total, current, false).build())
                     onProgress(current, total)
                 }
             }

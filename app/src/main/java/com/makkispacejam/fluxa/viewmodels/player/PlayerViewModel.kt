@@ -32,6 +32,7 @@ import kotlinx.coroutines.withContext
 import org.schabi.newpipe.extractor.exceptions.AgeRestrictedContentException
 import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.extractor.stream.SubtitlesStream
+import kotlin.time.Duration.Companion.milliseconds
 
 @UnstableApi
 @Suppress("DEPRECATION", "OPT_IN_ARGUMENT_IS_NOT_MARKER")
@@ -106,7 +107,6 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         FluxaPlaybackService.instance?.getPlayer()?.stop()
     }
 
-    @OptIn(UnstableApi::class)
     fun refreshCurrentStream(targetPosMs: Long? = null, onComplete: ((Boolean) -> Unit)? = null) {
         val videoId = playbackState.currentVideoId
         if (videoId.isEmpty() || isRefreshingStream) {
@@ -138,9 +138,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                             FluxaPlaybackService.instance?.loadUrl(
                                 url, playbackState.title, playbackState.channel,
                                 playbackState.thumbnailUrl, currentPos, subs,
-                                playImmediately = true, videoId = videoId,
-                                queueSize = playbackState.playlistQueue.size,
-                                currentIndex = playbackState.currentIndex
+                                playImmediately = true, videoId = videoId
                             )
                             attachPlayerListener()
                         }
@@ -288,7 +286,6 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         return match?.languageTag ?: ""
     }
 
-    @OptIn(UnstableApi::class)
     suspend fun loadAndPlayVideo(
         videoId: String, title: String, channel: String, thumb: String,
         fromQueue: Boolean = false
@@ -313,7 +310,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 val intent = android.content.Intent(getApplication(), FluxaPlaybackService::class.java)
                 getApplication<Application>().startService(intent)
             }
-            while (FluxaPlaybackService.instance == null) delay(100)
+            while (FluxaPlaybackService.instance == null) delay(100.milliseconds)
         }
         if (loadCancelled) return
         progressTracker.stop()
@@ -323,7 +320,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
         playbackState = playbackState.copy(
             currentVideoId = videoId, title = title, channel = channel, thumbnailUrl = thumb,
-            isActive = true, isFullyExpanded = if (fromQueue) playbackState.isFullyExpanded else true, isLoading = true, isPlaying = false,
+            isActive = true, isFullyExpanded = !fromQueue || playbackState.isFullyExpanded, isLoading = true, isPlaying = false,
             currentSubtitleText = "", selectedSubtitleLang = "", videoUrl = null, error = null, progress = 0f,
             progressMs = 0L, durationMs = 0L, bufferedMs = 0L,
             playlistQueue = if (fromQueue) playbackState.playlistQueue
@@ -367,13 +364,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                     withContext(Dispatchers.Main) {
                         if (loadCancelled) return@withContext
                         var waitMs = 0
-                        while (FluxaPlaybackService.instance == null && waitMs < 5000) { delay(100); waitMs += 100 }
+                        while (FluxaPlaybackService.instance == null && waitMs < 5000) { delay(100.milliseconds); waitMs += 100 }
                         if (loadCancelled) { FluxaPlaybackService.instance?.getPlayer()?.stop(); return@withContext }
                         FluxaPlaybackService.instance?.loadUrl(
                             url, title, channel, thumb, startPos, subs, 
-                            videoId = videoId,
-                            queueSize = playbackState.playlistQueue.size,
-                            currentIndex = playbackState.currentIndex
+                            videoId = videoId
                         )
                         attachPlayerListener()
                     }
@@ -399,7 +394,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             playbackState = playbackState.copy(isLoading = false, error = e.message)
         }
         if (fromQueue && playbackState.error != null) {
-            delay(1500)
+            delay(1500.milliseconds)
             playlistManager.skipToNext()
         }
         progressTracker.start()
@@ -440,7 +435,6 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    @OptIn(UnstableApi::class)
     fun closePlayer() {
         if (isUncommittedTap()) {
             abortUncommittedTap()

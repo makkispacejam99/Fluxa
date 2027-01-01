@@ -29,6 +29,8 @@ class YouTubeDownloader : Downloader() {
 
         private const val FIREFOX_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:135.0) Gecko/20100101 Firefox/135.0"
         private const val CHROME_GFE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 gzip(gfe)"
+        private const val ANDROID_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36"
+        private const val IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"
         private val CLIENT_NAME_REGEX = Regex("\"clientName\"\\s*:\\s*\"([A-Za-z_]+)\"")
 
         private const val CONSENT_PROBE_URL =
@@ -89,7 +91,7 @@ class YouTubeDownloader : Downloader() {
             YoutubeParsingHelper.setConsentAccepted(true)
             return try {
                 val vd = YoutubeParsingHelper.getVisitorDataFromInnertube(
-                    InnertubeClientRequestInfo.ofAndroidClient(),
+                    InnertubeClientRequestInfo.ofWebClient(),
                     NewPipe.getPreferredLocalization(),
                     NewPipe.getPreferredContentCountry(),
                     YoutubeParsingHelper.getClientInfoHeaders(),
@@ -363,10 +365,10 @@ class YouTubeDownloader : Downloader() {
             .method(httpMethod, body)
 
         val cookieOverride = if (isYoutube) buildCookieHeader(headers) else null
-        headers@ for (entry in headers) {
-            if (cookieOverride != null && entry.key.equals("Cookie", ignoreCase = true)) continue@headers
-            entry.value.forEach { value ->
-                okHttpRequestBuilder.addHeader(entry.key, value)
+        headers@ for ((key, value) in headers) {
+            if (cookieOverride != null && key.equals("Cookie", ignoreCase = true)) continue@headers
+            value.forEach { value ->
+                okHttpRequestBuilder.addHeader(key, value)
             }
         }
         if (cookieOverride != null) {
@@ -417,7 +419,7 @@ class YouTubeDownloader : Downloader() {
             Log.w("FluxaDownloader", "probe con pared de consentimiento; usando pagina sintetica con clientVersion")
             responseBody = buildSyntheticResultsPage()
         }
-        if (isYoutube && url.startsWith(SWJS_REQUEST_URL) && !alreadyHasClientVersion(responseBody)) {
+        if (isYoutube && url.substringBefore('?') == SWJS_REQUEST_URL && !alreadyHasClientVersion(responseBody)) {
             val version = resolveClientVersion() ?: FALLBACK_CLIENT_VERSION
             responseBody += "\nINNERTUBE_CONTEXT_CLIENT_VERSION\":\"$version\";\n"
             Log.d("FluxaDownloader", "clientVersion inyectado en sw.js: $version")
@@ -456,10 +458,10 @@ class YouTubeDownloader : Downloader() {
     private fun resolveUserAgent(override: String?, body: String?): String {
         val client = CLIENT_NAME_REGEX.find(body ?: "")?.groupValues?.get(1)
         return when {
-            override == "IOS" || client == "IOS" -> YoutubeParsingHelper.getIosUserAgent(NewPipe.getPreferredLocalization())
+            override == "IOS" || client == "IOS" -> IOS_UA
             override == "WEB_REMIX" || client == "WEB_REMIX" -> CHROME_GFE_UA
             override == "WEB" || client == "WEB" || client == "WEB_EMBEDDED_PLAYER" -> FIREFOX_UA
-            else -> YoutubeParsingHelper.getAndroidUserAgent(NewPipe.getPreferredLocalization())
+            else -> ANDROID_UA
         }
     }
 
@@ -468,7 +470,7 @@ class YouTubeDownloader : Downloader() {
         return when {
             override == "IOS" || override == "WEB" || override == "WEB_REMIX" ||
                 client == "IOS" || client == "WEB" || client == "WEB_REMIX" ->
-                YoutubeParsingHelper.getAndroidUserAgent(NewPipe.getPreferredLocalization())
+                ANDROID_UA
             else -> FIREFOX_UA
         }
     }

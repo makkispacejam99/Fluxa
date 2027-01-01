@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 // Ruta de animación de corazon en shorts
 @Composable
@@ -48,7 +49,7 @@ fun LikeHeartOverlay(
 
     LaunchedEffect(isVisible) {
         if (isVisible) {
-            delay(550)
+            delay(550.milliseconds)
             onAnimationFinished()
         }
     }

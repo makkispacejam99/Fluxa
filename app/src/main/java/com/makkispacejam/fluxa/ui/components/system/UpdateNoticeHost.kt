@@ -3,7 +3,6 @@
 package com.makkispacejam.fluxa.ui.components.system
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ import com.makkispacejam.fluxa.data.updates.UpdateChecker
 import com.makkispacejam.fluxa.data.updates.UpdateInfo
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
+import androidx.core.net.toUri
 
 private const val UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
 private const val UPDATE_CHECK_START_DELAY_MS = 1500L
@@ -48,10 +48,10 @@ object UpdateNoticeController {
 
 @Composable
 fun UpdateNoticeHost(
+    modifier: Modifier = Modifier,
     playerFullscreen: Boolean = false,
     playerPlaying: Boolean = false,
-    onPausePlayback: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onPausePlayback: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val prefs = remember { UserPreferences(context) }
@@ -138,7 +138,7 @@ fun UpdateNoticeHost(
             dismiss()
             if (url != null) {
                 try {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
                 } catch (_: Exception) {
                 }
             }

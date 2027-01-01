@@ -6,25 +6,20 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
-import android.util.Log
-import android.os.Looper
 import android.graphics.PixelFormat
-import android.net.Uri
+import android.os.Looper
 import android.provider.Settings
+import android.util.Log
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Toast
+import androidx.annotation.OptIn
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.net.toUri
-import androidx.annotation.OptIn
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.setViewTreeLifecycleOwner
-import androidx.savedstate.SavedStateRegistry
-import androidx.savedstate.SavedStateRegistryController
-import androidx.savedstate.SavedStateRegistryOwner
-import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.ForwardingPlayer
@@ -35,24 +30,28 @@ import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
-import com.makkispacejam.fluxa.audio.NormalizeAudioProcessor
-import androidx.media3.exoplayer.text.TextOutput
-import androidx.media3.exoplayer.text.TextRenderer
-import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.source.SingleSampleMediaSource
-import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.text.TextOutput
+import androidx.media3.exoplayer.text.TextRenderer
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionResult
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.makkispacejam.fluxa.audio.NormalizeAudioProcessor
 import com.makkispacejam.fluxa.data.UserPreferences
 import com.makkispacejam.fluxa.data.local.FluxaDatabase
 import com.makkispacejam.fluxa.data.local.VideoInteractionEntity
@@ -63,12 +62,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 @UnstableApi
 class FluxaPlaybackService : MediaSessionService(), LifecycleOwner, SavedStateRegistryOwner {
 
-    private val lifecycleRegistry = LifecycleRegistry(this)
-    override val lifecycle: Lifecycle get() = lifecycleRegistry
+    override val lifecycle: Lifecycle
+        field = LifecycleRegistry(this)
 
     private val savedStateRegistryController = SavedStateRegistryController.create(this)
     override val savedStateRegistry: SavedStateRegistry
@@ -107,10 +107,10 @@ class FluxaPlaybackService : MediaSessionService(), LifecycleOwner, SavedStateRe
         override fun getAvailableCommands(): Player.Commands =
             Player.Commands.Builder()
                 .addAll(super.getAvailableCommands())
-                .add(Player.COMMAND_SEEK_TO_NEXT)
-                .add(Player.COMMAND_SEEK_TO_PREVIOUS)
-                .add(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
-                .add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
+                .add(COMMAND_SEEK_TO_NEXT)
+                .add(COMMAND_SEEK_TO_PREVIOUS)
+                .add(COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+                .add(COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
                 .build()
 
         override fun seekToNext() = skipNext()
@@ -124,7 +124,7 @@ class FluxaPlaybackService : MediaSessionService(), LifecycleOwner, SavedStateRe
 
     override fun onCreate() {
         savedStateRegistryController.performRestore(null)
-        lifecycleRegistry.currentState = Lifecycle.State.RESUMED
+        lifecycle.currentState = Lifecycle.State.RESUMED
         instance = this
         super.onCreate()
         createNotificationChannel()
@@ -289,7 +289,7 @@ class FluxaPlaybackService : MediaSessionService(), LifecycleOwner, SavedStateRe
                     } else { stallCount = 0 }
                 } else { stallCount = 0 }
                 lastBuffered = currentBuffered
-                delay(700)
+                delay(700.milliseconds)
             }
         }
     }
@@ -306,7 +306,7 @@ class FluxaPlaybackService : MediaSessionService(), LifecycleOwner, SavedStateRe
     private fun startInactivityTimeout() {
         inactivityJob?.cancel()
         inactivityJob = serviceScope.launch {
-            delay(timeout)
+            delay(timeout.milliseconds)
             if (!exoPlayer.isPlaying && exoPlayer.mediaItemCount == 0) stopSelf()
         }
     }
@@ -319,8 +319,7 @@ class FluxaPlaybackService : MediaSessionService(), LifecycleOwner, SavedStateRe
     fun loadUrl(
         videoUrl: String, title: String = "", channel: String = "", thumbnailUrl: String = "",
         startPositionMs: Long = 0L, subtitles: List<MediaItem.SubtitleConfiguration> = emptyList(),
-        playImmediately: Boolean = false, videoId: String = "",
-        queueSize: Int = 0, currentIndex: Int = 0
+        playImmediately: Boolean = false, videoId: String = ""
     ) {
         if (videoUrl.isEmpty()) return
         currentLoadedUrl = videoUrl
@@ -373,7 +372,7 @@ class FluxaPlaybackService : MediaSessionService(), LifecycleOwner, SavedStateRe
                 while (System.currentTimeMillis() < deadline) {
                     if (exoPlayer.bufferedPosition - startPositionMs >= 6_000L) break
                     if (exoPlayer.isCurrentMediaItemLive) break
-                    delay(150)
+                    delay(150.milliseconds)
                 }
                 exoPlayer.playWhenReady = true
             }
@@ -394,7 +393,8 @@ class FluxaPlaybackService : MediaSessionService(), LifecycleOwner, SavedStateRe
         if (!Settings.canDrawOverlays(this)) {
             Toast.makeText(this, R.string.popup_overlay_needed, Toast.LENGTH_LONG).show()
             runCatching {
-                val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+                val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    "package:$packageName".toUri())
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 startActivity(intent)
             }
@@ -526,7 +526,7 @@ class FluxaPlaybackService : MediaSessionService(), LifecycleOwner, SavedStateRe
         exoPlayer.release()
         mediaSession?.release()
         mediaSession = null
-        lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+        lifecycle.currentState = Lifecycle.State.DESTROYED
         super.onDestroy()
     }
 }

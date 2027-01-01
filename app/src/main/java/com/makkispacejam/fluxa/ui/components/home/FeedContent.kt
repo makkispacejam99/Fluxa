@@ -2,23 +2,42 @@
 
 package com.makkispacejam.fluxa.ui.components.home
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.makkispacejam.fluxa.R
 import com.makkispacejam.fluxa.data.local.VideoInteractionEntity
 import com.makkispacejam.fluxa.models.home.HomeFeedItem
 import com.makkispacejam.fluxa.models.home.HomeFeedItemType
-import com.makkispacejam.fluxa.ui.components.core.*
+import com.makkispacejam.fluxa.ui.components.core.ChannelCard
+import com.makkispacejam.fluxa.ui.components.core.ExpressivePullToRefreshBox
+import com.makkispacejam.fluxa.ui.components.core.PlaylistCard
+import com.makkispacejam.fluxa.ui.components.core.VideoCard
+import com.makkispacejam.fluxa.ui.components.core.VideoCardSkeleton
 import com.makkispacejam.fluxa.ui.components.home.topbar.recents.RecentSearchItem
 import com.makkispacejam.fluxa.ui.components.home.topbar.search.SearchFilterRow
 
@@ -42,7 +61,11 @@ fun HomeFeedList(
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize()
     ) {
-        LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().graphicsLayer { clip = false },
+            contentPadding = PaddingValues(bottom = 78.dp)
+        ) {
             if (isRefreshing) {
                 items(5) { VideoCardSkeleton() }
             } else {
@@ -106,7 +129,7 @@ fun SearchResultsList(
         )
 
         if (isLoading) {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(modifier = Modifier.fillMaxSize().graphicsLayer { clip = false }) {
                 items(3) { VideoCardSkeleton() }
             }
         } else if (results.isEmpty()) {
@@ -123,7 +146,10 @@ fun SearchResultsList(
                 )
             }
         } else {
-            LazyColumn {
+            LazyColumn(
+                modifier = Modifier.graphicsLayer { clip = false },
+                contentPadding = PaddingValues(bottom = 78.dp)
+            ) {
                 items(
                     items = results,
                     key = { it.videoId },
@@ -153,7 +179,8 @@ fun SearchResultsList(
                                 isLive = isLiveItem,
                                 onChannelClick = { onChannelClick(item.channelName) },
                                 onVideoClick = { _, _ -> onVideoClick(item.title, item.videoId, item.channelName, item.thumbnailUrl) },
-                                onOptionsClick = { onOptionsClick(item) }
+                                onOptionsClick = { onOptionsClick(item) },
+                                modifier = Modifier.animateItem()
                             )
                         }
                         HomeFeedItemType.CHANNEL -> {
@@ -213,7 +240,7 @@ fun RecentSearchHistory(
     onClearHistory: () -> Unit
 ) {
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        LazyColumn {
+        LazyColumn(modifier = Modifier.graphicsLayer { clip = false }, contentPadding = PaddingValues(bottom = 78.dp)) {
             items(
                 items = recentSearches,
                 key = { it },

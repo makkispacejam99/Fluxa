@@ -9,6 +9,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
+import kotlin.time.Duration.Companion.milliseconds
 
 internal object StreamInfoCache {
 
@@ -37,7 +38,7 @@ internal object StreamInfoCache {
     suspend fun relatedOf(videoId: String, timeoutMs: Long): RelatedSnapshot? {
         peek(videoId)?.let { return it }
 
-        val snapshot = withTimeoutOrNull(timeoutMs) {
+        val snapshot = withTimeoutOrNull(timeoutMs.milliseconds) {
             withContext(Dispatchers.IO) {
                 runCatching {
                     val info = StreamInfo.getInfo(
@@ -50,7 +51,7 @@ internal object StreamInfoCache {
                     } else {
                         RelatedSnapshot(
                             seedChannelId = ShortsClassifier.normalizeChannelId(info.uploaderUrl),
-                            seedTitle = info.name ?: "",
+                            seedTitle = info.name,
                             related = related
                         )
                     }
@@ -75,7 +76,4 @@ internal object StreamInfoCache {
         return snapshot
     }
 
-    fun clear() {
-        synchronized(cache) { cache.clear() }
-    }
 }

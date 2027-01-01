@@ -6,6 +6,7 @@ import android.content.Context
 import com.makkispacejam.fluxa.R
 import com.makkispacejam.fluxa.data.channels.ChannelDataExtractor
 import com.makkispacejam.fluxa.data.filters.SearchFilters
+import com.makkispacejam.fluxa.data.filters.WatchedArchive
 import com.makkispacejam.fluxa.data.local.FluxaDatabase
 import com.makkispacejam.fluxa.models.home.HomeFeedItem
 import com.makkispacejam.fluxa.utils.ThumbnailUtils
@@ -15,6 +16,7 @@ import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import java.util.Collections
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.time.Duration.Companion.milliseconds
 
 class HomeRepository {
 
@@ -32,7 +34,7 @@ class HomeRepository {
         }
 
         val dao = FluxaDatabase.getDatabase(context).fluxaDao()
-        val watchedVideoIds = dao.allWatchedVideoIds.takeLast(500).toSet()
+        val watchedVideoIds = (dao.getAllWatchedVideoIds().toSet() + WatchedArchive.snapshot())
         val blockedChannelIds = dao.blockedChannelIds.toSet()
         val interactions = dao.getRecentInteractions(500)
 
@@ -54,7 +56,7 @@ class HomeRepository {
                 subs.map { sub ->
                     async(Dispatchers.IO) {
                         try {
-                             withTimeout(10000) {
+                             withTimeout(10000.milliseconds) {
                                  val streams = ChannelDataExtractor.getChannelVideos("https://www.youtube.com/channel/${sub.channelId}")
                                 streams.take(8).map { item ->
                                     HomeFeedItem(
@@ -78,7 +80,7 @@ class HomeRepository {
                     }
                 }.awaitAll().flatten().filter { it.videoId !in excludeIds && it.channelId !in blockedChannelIds && it.viewCount > 0 }
             }
-            finalFeedList.addAll(allResults)
+            finalFeedList.addAll(allResults.sortedByDescending { it.timestamp })
         }
 
         if (!quickLoad || finalFeedList.isEmpty()) {
@@ -98,7 +100,7 @@ class HomeRepository {
             } catch (_: Exception) {}
         }
 
-        val result = finalFeedList.distinctBy { it.videoId }.shuffled().take(if (quickLoad) 20 else 45)
+        val result = finalFeedList.distinctBy { it.videoId }.take(if (quickLoad) 20 else 45)
 
         FeedPreferences.saveShownVideoIds(context, result.map { it.videoId })
         feedCache = result
@@ -123,7 +125,7 @@ class HomeRepository {
         seeds.map { seedId ->
             async(Dispatchers.IO) {
                 try {
-                    withTimeout(5000) {
+                    withTimeout(5000.milliseconds) {
                         results.addAll(getRelatedVideos(seedId).take(10))
                     }
                 } catch (_: Exception) {}
@@ -140,7 +142,7 @@ class HomeRepository {
 
             return streamInfo.relatedItems
                 .filterIsInstance<StreamInfoItem>()
-                .filter { it.duration > 40L && it.url != null }
+                .filter { it.duration > 40L }
                 .filter { item ->
                     val isAgeRestricted = try {
                         item.javaClass.getMethod("isAgeLimit").invoke(item) as Boolean
@@ -154,7 +156,7 @@ class HomeRepository {
                     isPlayable && hasDuration && !isAgeRestricted
                 }
                 .mapNotNull { item ->
-                    val url = item.url ?: return@mapNotNull null
+                    val url = item.url
                     val id = when {
                         url.contains("/shorts/") -> url.substringAfter("/shorts/").substringBefore("?")
                         url.contains("v=") -> url.substringAfter("v=").substringBefore("&")
@@ -168,7 +170,7 @@ class HomeRepository {
 
                     HomeFeedItem(
                         videoId = id,
-                        title = item.name ?: "Sin título",
+                        title = item.name,
                         channelName = uploader,
                         channelId = channelId,
                         channelAvatarUrl = avatar,
@@ -192,7 +194,7 @@ class HomeRepository {
 
         for (query in blocks.take(3)) {
             try {
-                withTimeout(8000) {
+                withTimeout(8000.milliseconds) {
                     val searchTerm = query.substringAfter("(").substringBefore(")").split("|").shuffled().firstOrNull() ?: "trending"
                     val searchResult = SearchRepository.searchVideos(searchTerm, subscriberWord = subsWord)
                     if (searchResult.items.isNotEmpty()) {

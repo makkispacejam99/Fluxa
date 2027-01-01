@@ -26,10 +26,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import coil.request.ImageRequest
 import androidx.compose.ui.platform.LocalContext
+import com.makkispacejam.fluxa.data.avatars.AvatarUtils
 
 @Composable
 fun FluxaAvatar(
@@ -43,12 +45,13 @@ fun FluxaAvatar(
     isLoading: Boolean = false
 ) {
 
-    val processedUrl = remember(avatarUrl) {
-        when {
-            avatarUrl.isNullOrEmpty() -> null
-            avatarUrl.startsWith("//") -> "https:$avatarUrl"
-            else -> avatarUrl
-        }
+    val density = LocalDensity.current
+    val targetPx = remember(size, density.density) {
+        val raw = (size.value * density.density).toInt()
+        ((raw + 15) / 16 * 16).coerceIn(64, 256)
+    }
+    val processedUrl = remember(avatarUrl, targetPx) {
+        AvatarUtils.optimizeAvatarUrl(avatarUrl, targetPx)
     }
 
     val nameColor = if (!placeholderName.isNullOrEmpty()) MaterialTheme.colorScheme.primary else backgroundColor
@@ -95,6 +98,7 @@ fun FluxaAvatar(
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(processedUrl)
+                    .size(targetPx, targetPx)
                     .crossfade(true)
                     .addHeader("User-Agent", "Mozilla/5.0")
                     .build(),

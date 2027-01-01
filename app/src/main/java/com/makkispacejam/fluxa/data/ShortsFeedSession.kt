@@ -79,7 +79,7 @@ internal class FeedSession(
 
     fun acceptsRelated(item: StreamInfoItem): Boolean {
         if (!ShortsGraph.isUsableRelated(item)) return false
-        val id = VideoExtractor.cleanVideoId(item.url ?: "")
+        val id = VideoExtractor.cleanVideoId(item.url)
         if (id.isBlank() || id in ShortsSessionState.hiddenShorts || id in signals.excludedIds) return false
         if (ShortsSeenRegistry.isServedWithin(id, seenWindow)) return false
         if (RecentVideosTracker.isRecentlySeen(id)) return false

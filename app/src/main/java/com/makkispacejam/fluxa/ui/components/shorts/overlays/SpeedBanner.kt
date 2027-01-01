@@ -3,10 +3,6 @@
 package com.makkispacejam.fluxa.ui.components.shorts.overlays
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -34,8 +30,8 @@ fun SpeedBanner(
 ) {
     AnimatedVisibility(
         visible = isVisible,
-        enter = fadeIn() + scaleIn(initialScale = 0.8f),
-        exit = fadeOut() + scaleOut(targetScale = 0.8f),
+        enter = com.makkispacejam.fluxa.ui.animations.FluxaAnimations.overlayEnter(),
+        exit = com.makkispacejam.fluxa.ui.animations.FluxaAnimations.overlayExit(),
         modifier = modifier.zIndex(10f)
     ) {
         Surface(

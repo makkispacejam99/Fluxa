@@ -130,13 +130,13 @@ fun BreakIntervalDialog(
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = if (totalMinutes < 5) {
+                    text = if (totalMinutes < 45) {
                         stringResource(R.string.break_reminder_interval_min)
                     } else {
                         formatBreakIntervalText(totalMinutes)
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (totalMinutes < 5) {
+                    color = if (totalMinutes < 45) {
                         MaterialTheme.colorScheme.error
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
@@ -147,7 +147,7 @@ fun BreakIntervalDialog(
         confirmButton = {
             TextButton(
                 onClick = { onConfirm(totalMinutes) },
-                enabled = totalMinutes >= 5
+                enabled = totalMinutes >= 45
             ) {
                 Text(stringResource(R.string.accept_btn))
             }

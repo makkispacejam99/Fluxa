@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 @SuppressLint("AutoboxingStateCreation")
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
@@ -245,7 +246,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun fetchNotifications(): List<RecentsVideos> = withContext(Dispatchers.IO) {
         val dao = FluxaDatabase.getDatabase(getApplication()).fluxaDao()
-        val watchedIds = dao.allWatchedVideoIds.takeLast(500).toSet()
+        val watchedIds = (dao.getAllWatchedVideoIds().toSet() + com.makkispacejam.fluxa.data.filters.WatchedArchive.snapshot())
         val subs = dao.getAllSubscriptions() ?: emptyList()
 
         if (subs.isEmpty()) return@withContext emptyList()
@@ -254,7 +255,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             subs.map { sub ->
                 async(Dispatchers.IO) {
                     try {
-                        withTimeoutOrNull(5000) {
+                        withTimeoutOrNull(5000.milliseconds) {
                             val streams = ChannelDataExtractor.getChannelVideos("https://www.youtube.com/channel/${sub.channelId}")
                             streams.filter { !it.isLiveStream && it.duration > 0 }.map { item ->
                                 RecentsVideos(

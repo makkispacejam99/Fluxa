@@ -4,11 +4,7 @@ package com.makkispacejam.fluxa.ui.components.system
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
+import com.makkispacejam.fluxa.ui.animations.FluxaAnimations
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -78,10 +74,8 @@ fun FullScreenNoticeOverlay(
         ) {
             AnimatedVisibility(
                 visibleState = visibleState,
-                enter = fadeIn(animationSpec = tween(220)) +
-                    scaleIn(initialScale = 0.92f, animationSpec = tween(280)),
-                exit = fadeOut(animationSpec = tween(160)) +
-                    scaleOut(targetScale = 0.96f, animationSpec = tween(160)),
+                enter = FluxaAnimations.overlayEnter(),
+                exit = FluxaAnimations.overlayExit(),
                 modifier = modifier.fillMaxSize()
             ) {
                 FullScreenNoticeContent(

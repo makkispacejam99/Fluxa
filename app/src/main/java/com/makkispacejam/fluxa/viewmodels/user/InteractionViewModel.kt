@@ -1,4 +1,4 @@
-@file:Suppress("SuppressedCancellationException")
+@file:Suppress("SuppressedCancellationException", "DestructuringDeclaration")
 
 package com.makkispacejam.fluxa.viewmodels.user
 
