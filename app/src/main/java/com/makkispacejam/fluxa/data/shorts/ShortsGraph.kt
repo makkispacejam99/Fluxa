@@ -75,7 +75,7 @@ object ShortsGraph {
                         val localFrontier = mutableListOf<SeedFrontier>()
 
                         snapshot.related.forEach { item ->
-                            val id = VideoExtractor.cleanVideoId(item.url ?: "")
+                            val id = VideoExtractor.cleanVideoId(item.url)
                             if (id.isBlank() || id == seed.videoId) return@forEach
                             if (!visited.add(id)) return@forEach
                             if (!accept(item)) return@forEach
@@ -143,10 +143,10 @@ object ShortsGraph {
                     val seed = node.seed
                     val parentId = node.childId
                     val snapshot = StreamInfoCache.relatedOf(parentId, MAX_RELATED_TIMEOUT_MS)
-                        ?: return@withPermit emptyList<ScoredShort>()
+                        ?: return@withPermit emptyList()
 
                     snapshot.related.mapNotNull { item ->
-                        val id = VideoExtractor.cleanVideoId(item.url ?: "")
+                        val id = VideoExtractor.cleanVideoId(item.url)
                         if (id.isBlank() || id == parentId || id == seed.videoId) return@mapNotNull null
                         if (!visited.add(id)) return@mapNotNull null
                         if (!accept(item)) return@mapNotNull null
@@ -170,11 +170,11 @@ object ShortsGraph {
     }
 
     fun toVideoModel(item: StreamInfoItem, origin: String): VideoModel {
-        val rawUrl = item.url ?: ""
+        val rawUrl = item.url
         val id = VideoExtractor.cleanVideoId(rawUrl)
         return VideoModel(
             id = id,
-            title = item.name ?: "",
+            title = item.name,
             channelName = item.uploaderName ?: "",
             channelId = ShortsClassifier.normalizeChannelId(item.uploaderUrl),
             imageUrl = item.thumbnails.firstOrNull()?.url
@@ -194,7 +194,7 @@ object ShortsGraph {
         if (streamType == "NONE" || streamType.contains("UPCOMING") || streamType.contains("PREMIERE")) return false
         if (streamType.contains("LIVE")) return false
         val title = item.name
-        if (title.isNullOrBlank()) return false
+        if (title.isBlank()) return false
         val duration = try { item.duration } catch (_: Exception) { 0L }
         val views = try { item.viewCount } catch (_: Exception) { 0L }
         if (ShortsClassifier.looksLikeJunk(title, duration, views)) return false

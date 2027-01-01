@@ -54,27 +54,29 @@ fun LocalPlaylistsSection(
                 color = MaterialTheme.colorScheme.primary
             )
             
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable { 
-                        if (userPlaylists.size < 10) showCreateDialog.value = true 
-                    }
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            Surface(
+                onClick = { if (userPlaylists.size < 10) showCreateDialog.value = true },
+                shape = RoundedCornerShape(50),
+                color = if (userPlaylists.size < 10) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp)
             ) {
-                Text(
-                    stringResource(R.string.agregar),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (userPlaylists.size < 10) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Icon(
-                    Icons.Rounded.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = if (userPlaylists.size < 10) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.agregar),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (userPlaylists.size < 10) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Icon(
+                        Icons.Rounded.Add,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = if (userPlaylists.size < 10) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
         

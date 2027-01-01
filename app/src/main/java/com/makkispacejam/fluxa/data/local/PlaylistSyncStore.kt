@@ -1,6 +1,7 @@
 package com.makkispacejam.fluxa.data.local
 
 import android.content.Context
+import androidx.core.content.edit
 
 object PlaylistSyncStore {
     private const val PREFS_NAME = "playlist_sync_sources"
@@ -24,8 +25,8 @@ object PlaylistSyncStore {
 
     private fun save(context: Context, playlistName: String, sources: List<String>) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_PREFIX + playlistName, sources.joinToString(SEPARATOR))
-            .apply()
+            .edit {
+                putString(KEY_PREFIX + playlistName, sources.joinToString(SEPARATOR))
+            }
     }
 }

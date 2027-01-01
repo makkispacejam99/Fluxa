@@ -27,7 +27,6 @@ class PlaylistManager(
                 finalQueue = listOf(current) + remaining
                 finalIndex = 0
             } else {
-                // Preservar orden original al no aleatorio
                 finalIndex = startIndex
             }
         }
@@ -107,7 +106,7 @@ class PlaylistManager(
                 isShuffled = true
             ))
         } else {
-            val restored = if (s.preShuffleQueue.isNotEmpty()) s.preShuffleQueue else s.playlistQueue
+            val restored = s.preShuffleQueue.ifEmpty { s.playlistQueue }
             val restoredIndex = restored.indexOfFirst { it.videoId == s.currentVideoId }
             val newIndex = if (restoredIndex >= 0) restoredIndex else s.currentIndex.coerceIn(0, restored.lastIndex)
             updateState(s.copy(

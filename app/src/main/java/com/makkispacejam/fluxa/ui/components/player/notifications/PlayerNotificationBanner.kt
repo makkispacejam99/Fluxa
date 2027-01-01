@@ -3,10 +3,6 @@
 package com.makkispacejam.fluxa.ui.components.player.notifications
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.makkispacejam.fluxa.R
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 // Banner de notificaciones del reproductor
 @Composable
@@ -40,8 +37,8 @@ fun PlayerNotificationBanner(
 ) {
     AnimatedVisibility(
         visible = isVisible,
-        enter = fadeIn() + slideInVertically(initialOffsetY = { -it }),
-        exit = fadeOut() + slideOutVertically(targetOffsetY = { -it }),
+        enter = com.makkispacejam.fluxa.ui.animations.FluxaAnimations.bannerEnter(),
+        exit = com.makkispacejam.fluxa.ui.animations.FluxaAnimations.bannerExit(),
         modifier = modifier.statusBarsPadding()
     ) {
         Surface(
@@ -78,7 +75,7 @@ fun PlayerNotificationBanner(
 
         LaunchedEffect(isVisible) {
             if (isVisible) {
-                delay(3000)
+                delay(3000.milliseconds)
                 onAutoDismiss()
             }
         }

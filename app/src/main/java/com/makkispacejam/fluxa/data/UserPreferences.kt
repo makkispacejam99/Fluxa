@@ -72,6 +72,11 @@ class UserPreferences(context: Context) {
         @SuppressLint("UseKtx")
         set(value) = prefs.edit().putBoolean("amoled_mode", value).apply()
 
+    var navLabelsVisible: Boolean
+        get() = prefs.getBoolean("nav_labels_visible", true)
+        @SuppressLint("UseKtx")
+        set(value) = prefs.edit().putBoolean("nav_labels_visible", value).apply()
+
     var incognitoMode: Boolean
         get() = prefs.getBoolean("incognito_mode", false)
         @SuppressLint("UseKtx")
@@ -121,6 +126,11 @@ class UserPreferences(context: Context) {
         get() = prefs.getLong("break_reminder_accumulated_ms", 0L)
         @SuppressLint("UseKtx")
         set(value) = prefs.edit().putLong("break_reminder_accumulated_ms", value).apply()
+
+    var breakReminderLastPausedAt: Long
+        get() = prefs.getLong("break_reminder_last_paused_at", 0L)
+        @SuppressLint("UseKtx")
+        set(value) = prefs.edit().putLong("break_reminder_last_paused_at", value).apply()
 
     var breakReminderSnoozeUntil: Long
         get() = prefs.getLong("break_reminder_snooze_until", 0L)

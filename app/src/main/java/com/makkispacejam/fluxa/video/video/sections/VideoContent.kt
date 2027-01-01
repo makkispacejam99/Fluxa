@@ -1,6 +1,4 @@
-@file:Suppress("FunctionName")
-
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:Suppress("FunctionName", "UsePropertyAccessSyntax")
 
 package com.makkispacejam.fluxa.video.video.sections
 
@@ -38,7 +36,6 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.ThumbDown
 import androidx.compose.material.icons.rounded.ThumbDownOffAlt
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -495,7 +492,6 @@ internal fun TimelineSegmentRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 private fun Modifier.carouselTextFade(drawInfo: CarouselItemDrawInfo): Modifier =
     graphicsLayer {
         val reveal = drawInfo.maxSize * 0.08f

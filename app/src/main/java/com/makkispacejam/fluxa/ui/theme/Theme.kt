@@ -29,15 +29,25 @@ object FluxaDesign {
 val LocalFluxaDesign = staticCompositionLocalOf { FluxaDesign }
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = FluxaPink,
+    onPrimary = Color.White,
+    secondary = FluxaPink,
+    onSecondary = Color.White,
+    tertiary = FluxaPinkLight,
+    onTertiary = FluxaOnPink,
+    onSurface = Color.White,
+    onBackground = Color.White
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = FluxaPink,
+    onPrimary = Color.White,
+    secondary = FluxaPink,
+    onSecondary = Color.White,
+    tertiary = FluxaPinkLight,
+    onTertiary = FluxaOnPink,
+    onSurface = Color.Black,
+    onBackground = Color.Black
 )
 
 private val AmoledBlack = Color(0xFF000000)

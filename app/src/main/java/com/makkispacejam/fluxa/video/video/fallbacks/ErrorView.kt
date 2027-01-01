@@ -12,17 +12,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.makkispacejam.fluxa.R
+import com.makkispacejam.fluxa.ui.components.core.FluxaBackButton
 
 @Composable
 fun VideoLoadErrorPlaceholder(onBack: () -> Unit, onRetry: () -> Unit) {
@@ -72,8 +68,8 @@ fun VideoLoadErrorPlaceholder(onBack: () -> Unit, onRetry: () -> Unit) {
             Button(
                 onClick = onRetry,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryFixed,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryFixed
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 shape = RoundedCornerShape(24.dp),
                 contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
@@ -93,9 +89,11 @@ fun VideoLoadErrorPlaceholder(onBack: () -> Unit, onRetry: () -> Unit) {
             modifier = Modifier.fillMaxSize().padding(8.dp),
             contentAlignment = Alignment.TopEnd
         ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.Rounded.ExpandMore, null, tint = Color.White, modifier = Modifier.size(32.dp))
-            }
+            FluxaBackButton(
+                onClick = onBack,
+                containerColor = Color.White.copy(alpha = 0.2f),
+                contentColor = Color.White
+            )
         }
     }
 }

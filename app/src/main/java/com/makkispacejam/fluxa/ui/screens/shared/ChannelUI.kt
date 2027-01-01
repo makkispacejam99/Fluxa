@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -102,13 +103,17 @@ fun ChannelInfo(
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (isIncognito) {
                     MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                } else if (isSubscribed) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.primary,
+                } else if (isSubscribed) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primary,
                 contentColor = if (isIncognito) {
                     MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                } else if (isSubscribed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimary
+                } else if (isSubscribed) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimary
             ), shape = RoundedCornerShape(24.dp)
         ) {
             Text(if (isSubscribed) stringResource(R.string.subscribed) else stringResource(R.string.subscribe))
+            if (isSubscribed && !isIncognito) {
+                Spacer(Modifier.width(6.dp))
+                Icon(Icons.Rounded.Notifications, contentDescription = null, modifier = Modifier.size(18.dp))
+            }
         }
     }
 }

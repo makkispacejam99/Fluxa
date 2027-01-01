@@ -68,6 +68,8 @@
     <string name="theme_dark">Dark</string>
     <string name="amoled_mode">Amoled Dark</string>
     <string name="amoled_mode_desc">True black for OLED screens</string>
+    <string name="nav_labels">Show text in the bar</string>
+    <string name="nav_labels_desc">Show the section name under each icon</string>
     <string name="incognito_mode">Guest Mode</string>
     <string name="incognito_mode_desc">Browse without saving history or progress</string>
     <string name="incognito_toast_on">Guest mode activated</string>
@@ -119,11 +121,13 @@
     <string name="intro_no_ads_title" tools:ignore="MissingTranslation">No Interruptions</string>
     <string name="intro_no_ads_desc" tools:ignore="MissingTranslation">Enjoy your favorite videos without ads.</string>
     <string name="intro_no_subs_title" tools:ignore="MissingTranslation">No Subscriptions</string>
-    <string name="intro_no_subs_desc" tools:ignore="MissingTranslation">100% Free and Open Source</string>
+    <string name="intro_no_subs_desc" formatted="false" tools:ignore="MissingTranslation">100% Free and Open Source</string>
     <string name="intro_get_started" tools:ignore="MissingTranslation">Get Started</string>
 
     <string name="blocked_channels">Blocked channels</string>
     <string name="your_subscriptions">Your subscriptions</string>
+    <string name="subscriptions_count">You are subscribed to %1$d channels</string>
+    <string name="blocked_channels_count">You have %1$d blocked channels</string>
     <string name="search_blocked">Search blocked</string>
     <string name="search_subscriptions">Search subscriptions</string>
     <string name="no_blocked_channels">No blocked channels</string>
@@ -357,7 +361,7 @@
     <string name="break_reminder_interval_hours">Every %1$d h</string>
     <string name="break_reminder_interval_hours_minutes">Every %1$d h %2$d min</string>
     <string name="break_reminder_interval_label">Interval</string>
-    <string name="break_reminder_interval_min">Minimum 5 minutes</string>
+    <string name="break_reminder_interval_min">Minimum 45 minutes</string>
     <string name="break_interval_hours_value">%1$d h</string>
     <string name="break_interval_minutes_value">%1$d min</string>
     <string name="break_reminder_title">Time for a break</string>

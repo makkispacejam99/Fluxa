@@ -1,4 +1,4 @@
-@file:Suppress("FunctionName")
+@file:Suppress("FunctionName", "UsePropertyAccessSyntax")
 
 package com.makkispacejam.fluxa.ui.screens.shared
 
@@ -7,31 +7,43 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.makkispacejam.fluxa.R
 import com.makkispacejam.fluxa.data.UserPreferences
 import com.makkispacejam.fluxa.data.newpipe.ChannelViewModel
 import com.makkispacejam.fluxa.data.newpipe.FluxaStreamItem
-import com.makkispacejam.fluxa.ui.components.core.*
+import com.makkispacejam.fluxa.ui.components.core.FluxaBackButton
+import com.makkispacejam.fluxa.ui.components.core.PlaylistCard
+import com.makkispacejam.fluxa.ui.components.core.PlaylistCardSkeleton
+import com.makkispacejam.fluxa.ui.components.core.VideoCard
+import com.makkispacejam.fluxa.ui.components.core.VideoCardSkeleton
 import com.makkispacejam.fluxa.ui.components.dialogs.VideoOptionsMenu
 import com.makkispacejam.fluxa.ui.components.player.playlist.PlaylistSelectionDialog
 import com.makkispacejam.fluxa.ui.components.system.NotificationBanner
 import com.makkispacejam.fluxa.utils.ThumbnailUtils
 import com.makkispacejam.fluxa.utils.localizedPlaylistName
-import com.makkispacejam.fluxa.viewmodels.user.InteractionViewModel
 import com.makkispacejam.fluxa.viewmodels.content.VideoViewModel
+import com.makkispacejam.fluxa.viewmodels.user.InteractionViewModel
 
 @SuppressLint("LocalContextGetResourceValueCall")
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChannelProfileScreen(
     channelName: String,
@@ -39,7 +51,8 @@ fun ChannelProfileScreen(
     onVideoClick: (String, String, String, String) -> Unit,
     channelViewModel: ChannelViewModel = viewModel(),
     interactionVM: InteractionViewModel = viewModel(),
-    videoVM: VideoViewModel = viewModel()
+    videoVM: VideoViewModel = viewModel(),
+    onBackClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val isSubscribed by interactionVM.isSubscribed(channelViewModel.channelId ?: "").collectAsState(initial = false)
@@ -64,8 +77,8 @@ fun ChannelProfileScreen(
 
     LaunchedEffect(channelName) { channelViewModel.loadChannelHeader(channelName) }
 
-    Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(modifier = Modifier.fillMaxSize().graphicsLayer { clip = false }) {
             item { ChannelBanner(bannerUrl = channelViewModel.channelBannerUrl, isLoading = isHeaderLoading) }
             item {
                 ChannelInfo(channelName = channelName, subscriberCount = channelViewModel.subscriberCount,
@@ -143,6 +156,11 @@ fun ChannelProfileScreen(
                 }
             }
         }
+
+        FluxaBackButton(
+            onClick = onBackClick,
+            modifier = Modifier.align(Alignment.TopStart).padding(20.dp)
+        )
 
         if (selectedVideoForOptions != null) {
             val videoId = selectedVideoForOptions!!.url.substringAfter("v=", "")

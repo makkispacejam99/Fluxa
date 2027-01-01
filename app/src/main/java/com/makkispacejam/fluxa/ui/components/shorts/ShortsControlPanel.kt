@@ -177,7 +177,7 @@ fun PillIconButton(
             tint = tint
         )
         if (loading) {
-            SkeletonBar(width = 18.dp, height = 10.dp, color = Color.White)
+            SkeletonBar(width = 18.dp, height = 10.dp, color = tint)
         } else if (label != null) {
             Text(
                 text = label,

@@ -3,10 +3,6 @@
 package com.makkispacejam.fluxa.ui.components.system
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,7 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.makkispacejam.fluxa.ui.animations.FluxaAnimations
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 // Banner de notificación reutilizable
 @Composable
@@ -37,8 +35,8 @@ fun NotificationBanner(
 ) {
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn() + slideInVertically(initialOffsetY = { -it }),
-        exit = fadeOut() + slideOutVertically(targetOffsetY = { -it }),
+        enter = FluxaAnimations.bannerEnter(),
+        exit = FluxaAnimations.bannerExit(),
         modifier = modifier
             .fillMaxWidth()
             .padding(top = 12.dp, start = 24.dp, end = 24.dp)
@@ -73,7 +71,7 @@ fun NotificationBanner(
 
         LaunchedEffect(visible) {
             if (visible) {
-                delay(3000)
+                delay(3000.milliseconds)
                 onDismiss()
             }
         }

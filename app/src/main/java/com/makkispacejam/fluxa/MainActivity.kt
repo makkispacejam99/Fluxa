@@ -11,15 +11,23 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
+import com.makkispacejam.fluxa.data.UserPreferences
 import androidx.core.content.ContextCompat
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
+import com.makkispacejam.fluxa.ui.components.system.OpeningSplash
 import com.makkispacejam.fluxa.ui.screens.navigation.AppNavigation
 import com.makkispacejam.fluxa.ui.theme.FluxaTheme
 
@@ -74,8 +82,29 @@ class MainActivity : AppCompatActivity() {
             e.printStackTrace()
         }
         setContent {
-            FluxaTheme {
-                AppNavigation()
+            val context = LocalContext.current
+            val prefs = remember(context) { UserPreferences(context) }
+            val themeMode = prefs.themeMode
+            val systemDark = isSystemInDarkTheme()
+            val isDark = when (themeMode) {
+                ThemeMode.System -> systemDark
+                ThemeMode.Dark -> true
+                ThemeMode.Light -> false
+            }
+
+            FluxaTheme(
+                darkTheme = isDark,
+                dynamicColor = true,
+                amoledMode = prefs.amoledMode
+            ) {
+                var showOpening by remember { mutableStateOf(!FluxaSession.isOpeningAnimationShown) }
+                Box(modifier = Modifier.fillMaxSize()) {
+                    if (showOpening) {
+                        OpeningSplash(onFinished = { showOpening = false }, isDark = isDark)
+                    } else {
+                        AppNavigation()
+                    }
+                }
             }
         }
     }

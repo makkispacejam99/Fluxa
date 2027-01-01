@@ -94,7 +94,7 @@ fun TranslationDialog(
                                 .clip(RoundedCornerShape(12.dp))
                                 .clickable { tempSelection = null }
                                 .padding(vertical = 4.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else Color.Transparent,
+                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Row(
@@ -106,10 +106,10 @@ fun TranslationDialog(
                                     modifier = Modifier.weight(1f),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontWeight = FontWeight.Normal
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                 )
                                 if (isSelected) {
-                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                                 }
                             }
                         }
@@ -126,7 +126,7 @@ fun TranslationDialog(
                                 .clip(RoundedCornerShape(12.dp))
                                 .clickable(enabled = isDownloaded) { tempSelection = langCode }
                                 .padding(vertical = 4.dp),
-                            color = if (isSelected && isDownloaded) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else Color.Transparent,
+                            color = if (isSelected && isDownloaded) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Row(
@@ -142,7 +142,7 @@ fun TranslationDialog(
                                         isDownloaded -> MaterialTheme.colorScheme.onSurfaceVariant
                                         else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                                     },
-                                    fontWeight = FontWeight.Normal
+                                    fontWeight = if (isSelected && isDownloaded) FontWeight.Bold else FontWeight.Normal
                                 )
                                 
                                 if (isDownloading) {
@@ -165,7 +165,7 @@ fun TranslationDialog(
                                         Icon(Icons.Rounded.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                                     }
                                 } else if (isSelected) {
-                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                                 }
                             }
                         }

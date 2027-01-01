@@ -17,6 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -52,6 +53,8 @@ fun SettingsScreen(
     onThemeChange: (ThemeMode) -> Unit,
     amoledMode: Boolean,
     onAmoledModeChange: (Boolean) -> Unit,
+    navLabelsVisible: Boolean,
+    onNavLabelsVisibleChange: (Boolean) -> Unit,
     incognitoMode: Boolean,
     onIncognitoModeChange: (Boolean) -> Unit,
     snackbarHostState: SnackbarHostState,
@@ -187,13 +190,14 @@ fun SettingsScreen(
             )
 
             LazyColumn(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).graphicsLayer { clip = false },
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(bottom = 16.dp)
+                contentPadding = PaddingValues(bottom = 94.dp)
             ) {
                 item {
                     SettingsGeneralSection(
                         themeMode = themeMode, amoledMode = amoledMode, onAmoledModeChange = onAmoledModeChange,
+                        navLabelsVisible = navLabelsVisible, onNavLabelsVisibleChange = onNavLabelsVisibleChange,
                         incognitoMode = incognitoMode, onIncognitoModeChange = {
                             onIncognitoModeChange(it)
                             bannerText = context.getString(if (it) R.string.incognito_toast_on else R.string.incognito_toast_off)

@@ -20,6 +20,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.milliseconds
 
 class ShortsRepository {
 
@@ -191,7 +192,7 @@ class ShortsRepository {
                         maxLevel2Total = 10,
                         maxConcurrent = 6,
                         accept = { item ->
-                            val id = VideoExtractor.cleanVideoId(item.url ?: "")
+                            val id = VideoExtractor.cleanVideoId(item.url)
                             ShortsGraph.isUsableRelated(item) &&
                                 id !in exclude &&
                                 id !in ShortsSessionState.hiddenShorts &&
@@ -303,7 +304,7 @@ class ShortsRepository {
                 }.getOrElse { emptyList() }.also { session.addUnchecked(it) }
             })
 
-            kotlinx.coroutines.withTimeoutOrNull(10_000L) {
+            kotlinx.coroutines.withTimeoutOrNull(10_000L.milliseconds) {
                 jobs.awaitAll()
             }
 

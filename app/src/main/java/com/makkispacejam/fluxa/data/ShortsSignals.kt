@@ -17,7 +17,6 @@ internal class Signals(
     val blockedChannelIds: Set<String>,
     val dislikedChannelNames: Set<String>,
     val excludedIds: Set<String>,
-    val dislikedVideoIds: Set<String>,
     val seeds: List<SeedCandidate>,
     val taste: ShortsRanker.Taste,
     val topicTitles: List<String>,
@@ -109,7 +108,6 @@ internal suspend fun readSignals(dao: FluxaDao): Signals = withContext(Dispatche
         blockedChannelIds = blocked + blockedByDislike,
         dislikedChannelNames = dislikedNamesRaw,
         excludedIds = dislikedVideoIds.toSet() + watched + ShortsCacheManager.getSeenIds() + ShortsSessionState.hiddenShorts,
-        dislikedVideoIds = dislikedVideoIds.toSet(),
         seeds = seeds,
         taste = ShortsRanker.Taste(
             likedChannelIds = likedChannels,

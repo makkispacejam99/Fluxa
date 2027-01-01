@@ -23,6 +23,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlin.time.Duration.Companion.milliseconds
 
 // Lógica del reproductor horizontal
 @OptIn(UnstableApi::class)
@@ -42,7 +43,7 @@ fun HorizontalVideoPlayer(
         context.startService(intent)
         val startTime = System.currentTimeMillis()
         while (FluxaPlaybackService.instance == null && System.currentTimeMillis() - startTime < 3000) {
-            delay(100)
+            delay(100.milliseconds)
         }
         serviceReady = true
     }
@@ -93,7 +94,7 @@ fun HorizontalVideoPlayer(
                     player.bufferedPosition.coerceAtLeast(0L)
                 )
             }
-            delay(250)
+            delay(250.milliseconds)
         }
     }
 

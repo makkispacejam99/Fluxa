@@ -45,6 +45,7 @@ import com.makkispacejam.fluxa.R
 import com.makkispacejam.fluxa.video.video.sections.VideoPlayerArea
 import com.makkispacejam.fluxa.video.video.sections.videoContentSection
 import androidx.compose.material3.ExperimentalMaterial3Api
+import kotlin.time.Duration.Companion.milliseconds
 
 // Reproductor de video horizontal
 @OptIn(UnstableApi::class, ExperimentalMaterial3Api::class)
@@ -159,7 +160,7 @@ fun VideoPlayerScreen(
 
     LaunchedEffect(controlsVisible, playbackState.isPlaying, isUserDraggingSlider, controlsInteractionTick, isAnyDialogOpen) {
         if (controlsVisible && playbackState.isPlaying && !isUserDraggingSlider && !isAnyDialogOpen) {
-            delay(2500)
+            delay(2500.milliseconds)
             controlsVisible = false
         }
     }
@@ -197,7 +198,7 @@ fun VideoPlayerScreen(
             controlsVisible = true
             controller.show(WindowInsetsCompat.Type.systemBars())
             activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            delay(50)
+            delay(50.milliseconds)
             val isLight = colorScheme.background.luminance() > 0.5f
             controller.isAppearanceLightStatusBars = isLight
             controller.isAppearanceLightNavigationBars = isLight
@@ -323,7 +324,7 @@ fun VideoPlayerScreen(
                                 }
                                 coroutineScope.launch {
                                     if (wasFullScreen) {
-                                        delay(300)
+                                        delay(300.milliseconds)
                                     }
                                     openPopupPlayer(context)
                                     activity.moveTaskToBack(true)

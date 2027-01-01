@@ -8,11 +8,9 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -35,13 +33,10 @@ import com.makkispacejam.fluxa.viewmodels.content.HomeViewModel
 import com.makkispacejam.fluxa.viewmodels.user.InteractionViewModel
 import com.makkispacejam.fluxa.viewmodels.player.PlayerViewModel
 import com.makkispacejam.fluxa.viewmodels.content.VideoViewModel
-import kotlinx.coroutines.delay
 
 // Pantalla de inicio
 @androidx.annotation.OptIn(UnstableApi::class)
 @SuppressLint("LocalContextGetResourceValueCall")
-@Suppress("AssignedValueIsNeverRead")
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     mainPadding: PaddingValues,
@@ -64,7 +59,6 @@ fun HomeScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
-    val focusRequester = remember { FocusRequester() }
     
     val prefs = remember(context) { context.getSharedPreferences("fluxa_prefs", Context.MODE_PRIVATE) }
     val userAvatarPath = remember { mutableStateOf(prefs.getString("user_avatar_path", null)) }
@@ -97,17 +91,13 @@ fun HomeScreen(
         if (!isShowingResults) homeViewModel.clearSearch()
     }
 
-    LaunchedEffect(isOverlaySearching) {
-        if (isOverlaySearching) { delay(100); focusRequester.requestFocus() }
-    }
-
     LaunchedEffect(searchQuery) {
         if (isOverlaySearching) {
             homeViewModel.updateSearchSuggestions(searchQuery)
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(mainPadding)) {
+    Column(modifier = Modifier.fillMaxSize().padding(mainPadding).imePadding()) {
         if (homeViewModel.errorType == null && !isOverlaySearching && !isOverlayNotifications) {
             HomeTopBar(
                 isShowingResults = isShowingResults,
@@ -131,7 +121,7 @@ fun HomeScreen(
                     errorMessage = homeViewModel.errorMessage,
                     onRetry = { homeViewModel.refreshFeed() }
                 )
-                homeViewModel.isLoadingFeed && homeViewModel.homeFeed.isEmpty() && !homeViewModel.isRefreshingFeed -> {
+                homeViewModel.isLoadingFeed && homeViewModel.homeFeed.isEmpty() -> {
                     LazyColumn(modifier = Modifier.fillMaxSize()) { items(3) { VideoCardSkeleton() } }
                 }
                 else -> {
@@ -212,7 +202,7 @@ fun HomeScreen(
         }
     }
 
-    BackHandler(enabled = isOverlaySearching) { isOverlaySearching = false }
+    BackHandler(enabled = isOverlaySearching) { isOverlaySearching = false; onSearchQueryChange(""); closeKeyboard() }
     BackHandler(enabled = isOverlayNotifications) { isOverlayNotifications = false }
 
     LaunchedEffect(playerVM.playbackState.currentVideoId, playerVM.playbackState.isPlaying) {
@@ -228,12 +218,11 @@ fun HomeScreen(
         visible = isOverlaySearching,
         searchQuery = searchQuery,
         onSearchQueryChange = onSearchQueryChange,
-        onDismiss = { isOverlaySearching = false; onSearchQueryChange("") },
+        onDismiss = { isOverlaySearching = false; onSearchQueryChange(""); closeKeyboard() },
         onSearch = { onResultsStateChange(true); isOverlaySearching = false; closeKeyboard() },
         recentSearches = homeViewModel.recentSearches,
         onRemoveRecentSearch = { homeViewModel.removeRecentSearch(it) },
         onClearRecentSearches = { homeViewModel.clearRecentSearches() },
-        focusRequester = focusRequester,
         suggestions = homeViewModel.searchSuggestions
     )
 

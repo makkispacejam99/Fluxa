@@ -84,7 +84,7 @@ class PlayerControls(
     }
 
     @OptIn(UnstableApi::class)
-    private fun applySubtitleLanguage(player: androidx.media3.common.Player, language: String) {
+    private fun applySubtitleLanguage(player: Player, language: String) {
         val textGroups = player.currentTracks.groups.filter { it.type == C.TRACK_TYPE_TEXT }
         for (group in textGroups) {
             for (i in 0 until group.length) {

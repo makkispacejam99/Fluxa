@@ -27,8 +27,8 @@ android {
         minSdk = 31
         //noinspection EditedTargetSdkVersion,OldTargetApi
         targetSdk = 38
-        versionCode = 85
-        versionName = "v2.1.0-Stable"
+        versionCode = 89
+        versionName = "v2.2.0-Stable"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -112,7 +112,7 @@ dependencies {
     //noinspection UseTomlInstead
     implementation("com.google.accompanist:accompanist-systemuicontroller:0.36.0")
     //noinspection UseTomlInstead
-    implementation("com.github.teamnewpipe:NewPipeExtractor:0.26.5")
+    implementation("com.github.teamnewpipe:NewPipeExtractor:0.27.2")
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.exoplayer.dash)
     implementation(libs.androidx.media3.exoplayer.hls)

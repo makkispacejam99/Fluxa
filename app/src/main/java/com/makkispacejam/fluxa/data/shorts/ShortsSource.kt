@@ -19,6 +19,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
+import kotlin.time.Duration.Companion.milliseconds
 
 object ShortsSource {
 
@@ -68,7 +69,7 @@ object ShortsSource {
                         val channelId = sub.channelId
                         val channelName = sub.channelName ?: ""
                         val fetch = runCatching {
-                            withTimeout(timeoutMs) {
+                            withTimeout(timeoutMs.milliseconds) {
                                 fetchChannelShorts(channelId, channelName, sub.avatarUrl ?: "")
                             }
                         }.getOrElse {
@@ -112,7 +113,7 @@ object ShortsSource {
                 }
             }
 
-            withTimeoutOrNull((deadline - System.currentTimeMillis()).coerceAtLeast(500L)) {
+            withTimeoutOrNull((deadline - System.currentTimeMillis()).coerceAtLeast(500L).milliseconds) {
                 workers.awaitAll()
             }
             wave++
@@ -141,7 +142,7 @@ object ShortsSource {
 
             snapshot.related.forEach { item ->
                 if (out.size >= perChannel) return@forEach
-                val id = VideoExtractor.cleanVideoId(item.url ?: "")
+                val id = VideoExtractor.cleanVideoId(item.url)
                 if (id.isBlank() || id == seedId) return@forEach
                 if (!localSeen.add(id)) return@forEach
                 if (!ShortsGraph.isUsableRelated(item)) return@forEach
@@ -265,7 +266,7 @@ object ShortsSource {
             async(Dispatchers.IO) {
                 gate.withPermit {
                     val items = runCatching {
-                        withTimeout(timeoutMs) {
+                        withTimeout(timeoutMs.milliseconds) {
                             searchVideos(query)
                         }
                     }.getOrElse {
@@ -309,7 +310,7 @@ object ShortsSource {
             async(Dispatchers.IO) {
                 gate.withPermit {
                     val items = runCatching {
-                        withTimeout(timeoutMs) { searchVideos(query) }
+                        withTimeout(timeoutMs.milliseconds) { searchVideos(query) }
                     }.getOrElse { emptyList() }
 
                     collected.addAll(
@@ -341,8 +342,8 @@ object ShortsSource {
     }
 
     private fun toScored(item: StreamInfoItem): ScoredShort? {
-        val id = VideoExtractor.cleanVideoId(item.url ?: "")
-        val title = item.name ?: ""
+        val id = VideoExtractor.cleanVideoId(item.url)
+        val title = item.name
         if (id.isBlank() || title.isBlank()) return null
         val duration = try { item.duration } catch (_: Exception) { 0L }
         val views = try { item.viewCount } catch (_: Exception) { 0L }

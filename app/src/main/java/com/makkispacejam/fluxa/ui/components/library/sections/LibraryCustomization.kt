@@ -62,6 +62,7 @@ fun UserProfileHeader(
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
                         .data(userAvatarPath)
+                        .size(192, 192)
                         .setParameter("avatar_version", avatarVersion)
                         .build(),
                     contentDescription = "User Avatar",

@@ -32,8 +32,8 @@ object ChannelDataExtractor {
                 return@withContext null
             }
 
-            val bestMatch = channels.firstOrNull { it.name?.trim().equals(cleanName, ignoreCase = true) }
-                ?: channels.firstOrNull { it.name?.trim()?.contains(cleanName, ignoreCase = true) == true }
+            val bestMatch = channels.firstOrNull { it.name.trim().equals(cleanName, ignoreCase = true) }
+                ?: channels.firstOrNull { it.name.trim().contains(cleanName, ignoreCase = true) }
                 ?: channels.first()
 
             Log.d("FluxaExtractor", "Canal seleccionado: '${bestMatch.name}' → ${bestMatch.url}")
@@ -50,7 +50,7 @@ object ChannelDataExtractor {
         }
     }
 
-    // Obtener datos de canal de manera limpia
+    // Obtener datos del canal
     suspend fun getChannelDataClean(channelUrl: String): FluxaChannelContainer? =
         withContext(Dispatchers.IO) {
             try {
@@ -169,8 +169,8 @@ object ChannelDataExtractor {
                     val rawStreams = allItems.filterIsInstance<StreamInfoItem>()
 
                     val shorts = rawStreams.mapNotNull { item ->
-                        val title = item.name ?: ""
-                        val rawUrl = item.url ?: ""
+                        val title = item.name
+                        val rawUrl = item.url
                         if (title.isBlank() || rawUrl.isBlank()) return@mapNotNull null
 
                         val streamType = item.streamType?.name ?: ""
@@ -231,7 +231,7 @@ object ChannelDataExtractor {
                     val allResults = searchItems.filterIsInstance<StreamInfoItem>()
                         .filter { it.contentAvailability == org.schabi.newpipe.extractor.stream.ContentAvailability.AVAILABLE }
                         .filter { item ->
-                            val title = item.name ?: ""
+                            val title = item.name
                             val duration = try { item.duration } catch (_: Exception) { 0L }
                             ShortsClassifier.isShort(title, duration, item.url)
                         }
@@ -255,12 +255,12 @@ object ChannelDataExtractor {
 
                     val matched = byId + byName
                     val shorts = matched.map { item ->
-                        val vidId = VideoExtractor.cleanVideoId(item.url ?: "")
+                        val vidId = VideoExtractor.cleanVideoId(item.url)
                         val itemChannelId = item.uploaderUrl?.substringAfter("/channel/")?.substringBefore("/")?.substringBefore("?") ?: cleanId
                         FluxaStreamItem(
                             channelId = itemChannelId,
                             url = vidId,
-                            title = item.name ?: "",
+                            title = item.name,
                             thumbnail = item.thumbnails.firstOrNull()?.url ?: "",
                             uploaderName = item.uploaderName ?: nameForSearch,
                             views = try { item.viewCount } catch (_: Exception) { 0L },

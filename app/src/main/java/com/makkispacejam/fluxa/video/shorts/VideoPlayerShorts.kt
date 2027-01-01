@@ -35,6 +35,7 @@ import com.makkispacejam.fluxa.audio.NormalizeAudio
 import com.makkispacejam.fluxa.video.source.ChunkedReconnectDataSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlin.time.Duration.Companion.milliseconds
 
 @SuppressLint("InflateParams")
 @OptIn(UnstableApi::class)
@@ -171,7 +172,7 @@ fun VideoPlayer(
                 exoPlayer.duration.coerceAtLeast(0L),
                 currentBuffered.coerceAtLeast(0L)
             )
-            delay(1000)
+            delay(1000.milliseconds)
         }
     }
 

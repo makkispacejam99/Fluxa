@@ -1,4 +1,4 @@
-@file:Suppress("FunctionName")
+@file:Suppress("FunctionName", "UsePropertyAccessSyntax")
 
 package com.makkispacejam.fluxa.ui.components.home
 

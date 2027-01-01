@@ -23,7 +23,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.res.stringResource
@@ -59,7 +59,8 @@ fun PlaylistScreen(
     interactionVM: InteractionViewModel = viewModel(),
     videoVM: VideoViewModel = viewModel(),
     currentVideoId: String = "",
-    isMiniPlayerActive: Boolean = false
+    isMiniPlayerActive: Boolean = false,
+    onBackClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
 
@@ -162,12 +163,13 @@ fun PlaylistScreen(
         } catch (_: Exception) {}
     }
 
-    Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
-        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 72.dp)) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(modifier = Modifier.fillMaxSize().graphicsLayer { clip = false }, contentPadding = PaddingValues(bottom = 72.dp)) {
             item {
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                     Spacer(modifier = Modifier.height(24.dp))
                     PlaylistHeader(
+                        onBackClick = onBackClick,
                         playlistTitle = context.localizedPlaylistName(playlistTitle),
                         playlistVideos = playlistVideos,
                         isUserPlaylist = isUserPlaylist,

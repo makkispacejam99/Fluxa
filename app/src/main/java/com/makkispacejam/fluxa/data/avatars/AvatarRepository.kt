@@ -9,24 +9,25 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.channel.ChannelInfoItem
+import kotlin.time.Duration.Companion.milliseconds
 
 class AvatarRepository(private val scope: CoroutineScope) {
 
-    private val avatarCache = mutableStateMapOf<String, String>()
     private val pendingFetches = mutableSetOf<String>()
     private val failedFetches = mutableMapOf<String, Long>()
-    private val FAILED_RETRY_MS = 60_000L
+    private val failedretryms = 60_000L
 
-    val cachedAvatars: Map<String, String> get() = avatarCache
+    val cachedAvatars: Map<String, String>
+        field = mutableStateMapOf<String, String>()
 
     private fun isFailed(key: String): Boolean {
         val ts = failedFetches[key] ?: return false
-        return System.currentTimeMillis() - ts < FAILED_RETRY_MS
+        return System.currentTimeMillis() - ts < failedretryms
     }
 
     fun getAvatar(channelId: String, fallback: String = ""): String {
         if (channelId.isEmpty()) return fallback
-        avatarCache[channelId]?.let { return it }
+        cachedAvatars[channelId]?.let { return it }
 
         if (fallback.isNotEmpty() && (fallback.startsWith("http") || fallback.startsWith("//"))) {
             return fallback
@@ -37,7 +38,7 @@ class AvatarRepository(private val scope: CoroutineScope) {
                 try {
                     val avatar = AvatarUtils.fetchChannelAvatar(channelId)
                     if (!avatar.isNullOrEmpty()) {
-                        withContext(Dispatchers.Main) { avatarCache[channelId] = avatar }
+                        withContext(Dispatchers.Main) { cachedAvatars[channelId] = avatar }
                     }
                 } catch (_: Exception) {
                 } finally {
@@ -51,7 +52,7 @@ class AvatarRepository(private val scope: CoroutineScope) {
     fun getAvatarForChannel(channelName: String, channelId: String = ""): String {
         val cacheKey = channelId.ifEmpty { channelName.lowercase() }
         if (cacheKey.isEmpty()) return ""
-        avatarCache[cacheKey]?.let { return it }
+        cachedAvatars[cacheKey]?.let { return it }
         if (isFailed(cacheKey)) return ""
         if (!pendingFetches.add(cacheKey)) return ""
         scope.launch(Dispatchers.IO) {
@@ -67,7 +68,7 @@ class AvatarRepository(private val scope: CoroutineScope) {
                     val match = searchExtractor.initialPage.items
                         .asSequence()
                         .filterIsInstance<ChannelInfoItem>()
-                        .firstOrNull { it.name?.trim().equals(cleanName, ignoreCase = true) }
+                        .firstOrNull { it.name.trim().equals(cleanName, ignoreCase = true) }
                         ?: searchExtractor.initialPage.items
                             .asSequence()
                             .filterIsInstance<ChannelInfoItem>()
@@ -76,7 +77,7 @@ class AvatarRepository(private val scope: CoroutineScope) {
                     if (!resolvedUrl.isNullOrEmpty()) AvatarUtils.fetchChannelAvatar(resolvedUrl) else null
                 }
                 if (!avatar.isNullOrEmpty()) {
-                    withContext(Dispatchers.Main) { avatarCache[cacheKey] = avatar }
+                    withContext(Dispatchers.Main) { cachedAvatars[cacheKey] = avatar }
                 } else {
                     withContext(Dispatchers.Main) { failedFetches[cacheKey] = System.currentTimeMillis() }
                 }
@@ -89,19 +90,19 @@ class AvatarRepository(private val scope: CoroutineScope) {
         return ""
     }
 
-    fun getCachedAvatar(channelId: String): String? = avatarCache[channelId]
+    fun getCachedAvatar(channelId: String): String? = cachedAvatars[channelId]
 
     suspend fun fetchAvatarForChannel(channelName: String, channelId: String = ""): String {
         val cacheKey = channelId.ifEmpty { channelName.lowercase() }
         if (cacheKey.isEmpty()) return ""
-        avatarCache[cacheKey]?.let { return it }
+        cachedAvatars[cacheKey]?.let { return it }
         if (isFailed(cacheKey)) return ""
         if (!pendingFetches.add(cacheKey)) {
             repeat(40) {
-                if (avatarCache[cacheKey] != null) return avatarCache[cacheKey]!!
-                kotlinx.coroutines.delay(50)
+                if (cachedAvatars[cacheKey] != null) return cachedAvatars[cacheKey]!!
+                kotlinx.coroutines.delay(50.milliseconds)
             }
-            return avatarCache[cacheKey] ?: ""
+            return cachedAvatars[cacheKey] ?: ""
         }
         return try {
             val avatar = withContext(Dispatchers.IO) {
@@ -116,7 +117,7 @@ class AvatarRepository(private val scope: CoroutineScope) {
                     val match = searchExtractor.initialPage.items
                         .asSequence()
                         .filterIsInstance<ChannelInfoItem>()
-                        .firstOrNull { it.name?.trim().equals(cleanName, ignoreCase = true) }
+                        .firstOrNull { it.name.trim().equals(cleanName, ignoreCase = true) }
                         ?: searchExtractor.initialPage.items
                             .asSequence()
                             .filterIsInstance<ChannelInfoItem>()
@@ -126,7 +127,7 @@ class AvatarRepository(private val scope: CoroutineScope) {
                 }
             }
             if (!avatar.isNullOrEmpty()) {
-                avatarCache[cacheKey] = avatar
+                cachedAvatars[cacheKey] = avatar
                 avatar
             } else {
                 failedFetches[cacheKey] = System.currentTimeMillis()

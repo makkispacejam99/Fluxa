@@ -2,11 +2,13 @@
 
 package com.makkispacejam.fluxa.viewmodels.content
 
+import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -29,6 +31,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.schabi.newpipe.extractor.stream.AudioStream
+import kotlin.time.Duration.Companion.milliseconds
 
 data class ShortStreamData(
     val audioTracks: List<AudioStream>,
@@ -36,6 +39,7 @@ data class ShortStreamData(
     val dislikeCount: Long
 )
 
+@SuppressLint("AutoboxingStateCreation")
 class VideoViewModel(application: Application) : AndroidViewModel(application) {
 
     private companion object {
@@ -90,7 +94,7 @@ class VideoViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var videoViewsState by mutableStateOf("")
         private set
-    var videoLikeCountState by mutableStateOf(-1L)
+    var videoLikeCountState by mutableLongStateOf(-1L)
         private set
     var videoDislikeCountState by mutableStateOf(-1L)
         private set
@@ -323,7 +327,7 @@ class VideoViewModel(application: Application) : AndroidViewModel(application) {
                     throw e
                 } catch (e: Exception) {
                     lastException = e
-                    if (attempt == 0) delay(200)
+                    if (attempt == 0) delay(200.milliseconds)
                 }
             }
             Log.e("VideoViewModel", "Error extrayendo url para $videoId", lastException)

@@ -1,6 +1,7 @@
 package com.makkispacejam.fluxa.data.shorts
 
 import java.util.Locale
+import kotlin.math.exp
 import kotlin.math.ln
 
 object ShortsClassifier {
@@ -27,8 +28,7 @@ object ShortsClassifier {
     )
 
     fun hasShortTag(text: String?): Boolean {
-        if (text.isNullOrBlank()) return false
-        return SHORT_TAG.containsMatchIn(text)
+        return !text.isNullOrBlank() && SHORT_TAG.containsMatchIn(text)
     }
 
     fun hashtags(text: String?): Set<String> {
@@ -50,12 +50,11 @@ object ShortsClassifier {
 
         val tagged = hasShortTag(title)
         val shortsUrl = isShortsUrl(url)
-        val duration = durationSeconds
 
         return when {
-            duration > 0L -> {
-                duration in MIN_DURATION..MAX_DURATION ||
-                    (tagged && duration <= MAX_DURATION_TAGGED)
+            durationSeconds > 0L -> {
+                durationSeconds in MIN_DURATION..MAX_DURATION ||
+                    (tagged && durationSeconds <= MAX_DURATION_TAGGED)
             }
             else -> tagged || shortsUrl
         }
@@ -71,18 +70,20 @@ object ShortsClassifier {
     fun formatScore(title: String?, durationSeconds: Long, url: String? = null): Double {
         val tagged = hasShortTag(title)
         val shortsUrl = isShortsUrl(url)
-        val duration = durationSeconds
 
-        val durationScore = when {
-            duration <= 0L -> if (tagged || shortsUrl) 0.5 else 0.0
-            duration in SWEET_MIN..SWEET_MAX -> 1.0
-            duration in MIN_DURATION..MAX_DURATION -> {
-                val distance = if (duration < SWEET_MIN) SWEET_MIN - duration else duration - SWEET_MAX
-                (1.0 - distance.toDouble() / 60.0).coerceIn(0.35, 0.9)
+        val durationScore: Double
+        when {
+            durationSeconds <= 0L -> durationScore = if (tagged || shortsUrl) 0.5 else 0.0
+            durationSeconds in SWEET_MIN..SWEET_MAX -> durationScore = 1.0
+            durationSeconds in MIN_DURATION..MAX_DURATION -> {
+                val distance =
+                    if (durationSeconds < SWEET_MIN) SWEET_MIN - durationSeconds else durationSeconds - SWEET_MAX
+                durationScore = (1.0 - distance.toDouble() / 60.0).coerceIn(0.35, 0.9)
             }
-            duration <= MAX_DURATION_TAGGED -> if (tagged) 0.3 else 0.12
-            duration <= 600L -> 0.1
-            else -> 0.0
+
+            durationSeconds <= MAX_DURATION_TAGGED -> durationScore = if (tagged) 0.3 else 0.12
+            durationSeconds <= 600L -> durationScore = 0.1
+            else -> durationScore = 0.0
         }
 
         var score = durationScore
@@ -104,7 +105,7 @@ object ShortsClassifier {
         val ageHours = (now - timestamp) / 3_600_000.0
         if (ageHours < 0) return 1.0
         val decay = ln(2.0) / (10.0 * 24.0)
-        return Math.exp(-decay * ageHours).coerceIn(0.05, 1.0)
+        return exp(-decay * ageHours).coerceIn(0.05, 1.0)
     }
 
     fun popularityScore(viewCount: Long): Double {
@@ -131,15 +132,13 @@ object ShortsClassifier {
         val left = keywordTokens(a)
         if (left.isEmpty()) return false
         val right = keywordTokens(b)
-        if (right.isEmpty()) return false
-        return left.any { it in right }
+        return right.isNotEmpty() && left.any { it in right }
     }
 
     fun isOnTopic(text: String?, vocabulary: Set<String>): Boolean {
         if (vocabulary.isEmpty()) return true
         val tokens = keywordTokens(text)
-        if (tokens.isEmpty()) return false
-        return tokens.any { it in vocabulary }
+        return tokens.isNotEmpty() && tokens.any { it in vocabulary }
     }
 
     fun onTopicStrength(text: String?, vocabulary: Set<String>): Double {

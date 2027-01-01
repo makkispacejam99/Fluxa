@@ -45,6 +45,7 @@ import kotlinx.coroutines.launch
 import org.schabi.newpipe.extractor.stream.AudioStream
 import org.schabi.newpipe.extractor.stream.StreamSegment
 import org.schabi.newpipe.extractor.stream.SubtitlesStream
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -120,7 +121,7 @@ fun VideoPlayerArea(
     LaunchedEffect(rewindKey) {
         if (rewindKey > 0) {
             showRewindAnimation = true
-            delay(800)
+            delay(800.milliseconds)
             showRewindAnimation = false
             rewindIncrement = 0
         }
@@ -128,7 +129,7 @@ fun VideoPlayerArea(
     LaunchedEffect(forwardKey) {
         if (forwardKey > 0) {
             showForwardAnimation = true
-            delay(800)
+            delay(800.milliseconds)
             showForwardAnimation = false
             forwardIncrement = 0
         }
@@ -170,7 +171,7 @@ fun VideoPlayerArea(
                 detectTapGestures(
                     onPress = {
                         val job = scope.launch {
-                            delay(500)
+                            delay(500.milliseconds)
                             if (!isUserDraggingSlider && !controlsVisibleRef.value) {
                                 is2xSpeed = true
                                 onSpeedChange(2f)

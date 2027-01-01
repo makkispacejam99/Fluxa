@@ -12,11 +12,7 @@ import androidx.media3.common.util.UnstableApi
 import com.makkispacejam.fluxa.FluxaPlaybackService
 import com.makkispacejam.fluxa.R
 
-// Popup Fallback
-private const val FORCE_POPUP_FALLBACK = false
-
 fun canUseNativePip(context: Context): Boolean {
-    if (FORCE_POPUP_FALLBACK) return false
     return context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
 }
 

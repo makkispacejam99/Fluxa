@@ -52,7 +52,7 @@ class CommentsViewModel : ViewModel() {
                     CommentThread(
                         snippet = ThreadSnippet(
                             topLevelComment = TopLevelComment(
-                                id = item.url ?: "",
+                                id = item.url,
                                 snippet = CommentSnippet(
                                     authorDisplayName = item.uploaderName ?: "Usuario",
                                     authorProfileImageUrl = avatarUrl,
